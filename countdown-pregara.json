@@ -1,0 +1,1376 @@
+{
+  "versione": "1.0",
+  "fonte": "Guida «Il riscaldamento RAMP» (k3iron.it, 2026). Tempi ed esercizi: indicazioni degli autori; basi scientifiche: Wilson et al. 2013, Bishop 2003, Behm et al. 2016, Ingham et al. 2013, Keesling et al. 2021.",
+  "modelli": [
+    {
+      "id": "sprint_100_200",
+      "titolo": {
+        "it": "Il conto alla rovescia: 100 e 200 metri",
+        "en": "The countdown: 100 and 200 meters"
+      },
+      "durata_totale_min": 55,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise",
+            "en": "Raise"
+          },
+          "inizio_min": -55,
+          "fine_min": -45,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "corsa leggera 4 min",
+              "skip basso, skip alto, calciata: 2 × 20 m ciascuno",
+              "passo saltellato 1 × 20 m",
+              "incrociata 1 × 20 m per lato"
+            ],
+            "en": [
+              "easy jog 4 min",
+              "low skip, A-skip, butt kicks: 2 × 20 m each",
+              "skipping 1 × 20 m",
+              "carioca 1 × 20 m each side"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -45,
+          "fine_min": -35,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "camminata laterale con miniband 10 passi per lato",
+              "ponte glutei 2 × 8",
+              "pogo 2 × 15",
+              "affondi con torsione 6 per gamba",
+              "slanci 10 per gamba",
+              "caviglia al muro 10"
+            ],
+            "en": [
+              "mini-band side walk 10 steps each way",
+              "glute bridge 2 × 8",
+              "pogo jumps 2 × 15",
+              "lunges with rotation 6 per leg",
+              "leg swings 10 per leg",
+              "wall ankle rocks 10"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -35,
+          "fine_min": -22,
+          "durata_min": 13,
+          "esercizi": {
+            "it": [
+              "skip alto + accelerazione 2 × 20 m",
+              "allunghi progressivi 3 × 60 m al 70, 80, 90%",
+              "partenze dai blocchi 2 × 20–30 m",
+              "1 lanciato di 30 m al 95%, recupero completo"
+            ],
+            "en": [
+              "A-skip into acceleration 2 × 20 m",
+              "build-ups 3 × 60 m at 70, 80, 90%",
+              "block starts 2 × 20–30 m",
+              "1 flying 30 m at 95%, full recovery"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Camera d’appello",
+            "en": "Call room"
+          },
+          "inizio_min": -22,
+          "fine_min": -4,
+          "durata_min": 18,
+          "esercizi": {
+            "it": [
+              "indumenti caldi",
+              "ogni 5 min: skip alto 10 m, 5 pogo, 2 slanci per gamba"
+            ],
+            "en": [
+              "warm clothes",
+              "every 5 min: A-skip 10 m, 5 pogo jumps, 2 leg swings per leg"
+            ]
+          }
+        },
+        {
+          "tipo": "final",
+          "nome": {
+            "it": "In pista",
+            "en": "On the track"
+          },
+          "inizio_min": -4,
+          "fine_min": 0,
+          "durata_min": 4,
+          "esercizi": {
+            "it": [
+              "1–2 partenze di prova di 10–20 m, se consentite"
+            ],
+            "en": [
+              "1–2 practice starts of 10–20 m, if allowed"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "Per il 200 le partenze si fanno in curva."
+        ],
+        "en": [
+          "For the 200, starts are done on the bend."
+        ]
+      }
+    },
+    {
+      "id": "hurdles_100_110",
+      "titolo": {
+        "it": "Il conto alla rovescia: 100 e 110 ostacoli",
+        "en": "The countdown: 100 and 110 hurdles"
+      },
+      "durata_totale_min": 60,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise",
+            "en": "Raise"
+          },
+          "inizio_min": -60,
+          "fine_min": -48,
+          "durata_min": 12,
+          "esercizi": {
+            "it": [
+              "corsa leggera 4 min",
+              "skip basso, skip alto, calciata: 2 × 20 m ciascuno",
+              "a lato di 5 ostacoli, camminando: gamba di richiamo 2 ×, gamba d’attacco 2 ×"
+            ],
+            "en": [
+              "easy jog 4 min",
+              "low skip, A-skip, butt kicks: 2 × 20 m each",
+              "beside 5 hurdles, walking: trail leg 2 ×, lead leg 2 ×"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -48,
+          "fine_min": -38,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "sopra e sotto 5 ostacoli: 3 passaggi",
+              "slanci con appoggio all’ostacolo 10 per gamba",
+              "miniband 10 passi per lato",
+              "pogo 2 × 15"
+            ],
+            "en": [
+              "over and under 5 hurdles: 3 passes",
+              "leg swings holding a hurdle 10 per leg",
+              "mini-band 10 steps each way",
+              "pogo jumps 2 × 15"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -38,
+          "fine_min": -22,
+          "durata_min": 16,
+          "esercizi": {
+            "it": [
+              "allunghi 2 × 60 m",
+              "ritmica su 5 ostacoli bassi a passo corto 2 ×",
+              "partenze sui primi 2–3 ostacoli a misura di gara: 3 prove, recupero completo"
+            ],
+            "en": [
+              "strides 2 × 60 m",
+              "rhythm over 5 low hurdles, short spacing 2 ×",
+              "starts over the first 2–3 hurdles at race spacing: 3 reps, full recovery"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Camera d’appello",
+            "en": "Call room"
+          },
+          "inizio_min": -22,
+          "fine_min": -4,
+          "durata_min": 18,
+          "esercizi": {
+            "it": [
+              "indumenti caldi",
+              "ogni 5 min: skip alto 10 m, 2 slanci per gamba, 1 passaggio sopra-sotto"
+            ],
+            "en": [
+              "warm clothes",
+              "every 5 min: A-skip 10 m, 2 leg swings, 1 over-under pass"
+            ]
+          }
+        },
+        {
+          "tipo": "final",
+          "nome": {
+            "it": "In pista",
+            "en": "On the track"
+          },
+          "inizio_min": -4,
+          "fine_min": 0,
+          "durata_min": 4,
+          "esercizi": {
+            "it": [
+              "1 partenza sul primo ostacolo, se consentita"
+            ],
+            "en": [
+              "1 start over the first hurdle, if allowed"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "Il blocco Raise è più lungo: l’anca deve arrivare mobile alle ampiezze di gara."
+        ],
+        "en": [
+          "The Raise block is longer: the hip must reach race ranges of motion."
+        ]
+      }
+    },
+    {
+      "id": "sprint_400_400h",
+      "titolo": {
+        "it": "Il conto alla rovescia: 400 e 400 ostacoli",
+        "en": "The countdown: 400 and 400 hurdles"
+      },
+      "durata_totale_min": 55,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise",
+            "en": "Raise"
+          },
+          "inizio_min": -55,
+          "fine_min": -43,
+          "durata_min": 12,
+          "esercizi": {
+            "it": [
+              "corsa leggera 6 min",
+              "skip basso, skip alto, calciata: 2 × 20 m ciascuno",
+              "passo saltellato 1 × 20 m",
+              "incrociata 1 × 20 m per lato"
+            ],
+            "en": [
+              "easy jog 6 min",
+              "low skip, A-skip, butt kicks: 2 × 20 m each",
+              "skipping 1 × 20 m",
+              "carioca 1 × 20 m each side"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -43,
+          "fine_min": -33,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "camminata laterale con miniband 10 passi per lato",
+              "ponte glutei 2 × 8",
+              "pogo 2 × 15",
+              "affondi con torsione 6 per gamba",
+              "slanci 10 per gamba",
+              "caviglia al muro 10"
+            ],
+            "en": [
+              "mini-band side walk 10 steps each way",
+              "glute bridge 2 × 8",
+              "pogo jumps 2 × 15",
+              "lunges with rotation 6 per leg",
+              "leg swings 10 per leg",
+              "wall ankle rocks 10"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -33,
+          "fine_min": -20,
+          "durata_min": 13,
+          "esercizi": {
+            "it": [
+              "allunghi progressivi 2 × 80 m",
+              "1 × 120–150 m al ritmo dei primi 200 di gara",
+              "partenze dai blocchi in curva 2 × 30 m",
+              "400 ostacoli: 1 partenza sul primo ostacolo"
+            ],
+            "en": [
+              "build-ups 2 × 80 m",
+              "1 × 120–150 m at first-200 race pace",
+              "bend block starts 2 × 30 m",
+              "400 hurdles: 1 start over the first hurdle"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Camera d’appello",
+            "en": "Call room"
+          },
+          "inizio_min": -20,
+          "fine_min": -3,
+          "durata_min": 17,
+          "esercizi": {
+            "it": [
+              "indumenti caldi",
+              "ogni 5 min: skip alto 10 m, 5 pogo, 2 slanci per gamba"
+            ],
+            "en": [
+              "warm clothes",
+              "every 5 min: A-skip 10 m, 5 pogo jumps, 2 leg swings per leg"
+            ]
+          }
+        },
+        {
+          "tipo": "final",
+          "nome": {
+            "it": "In pista",
+            "en": "On the track"
+          },
+          "inizio_min": -3,
+          "fine_min": 0,
+          "durata_min": 3,
+          "esercizi": {
+            "it": [
+              "1 avvio dai blocchi di 10–20 m, se consentito"
+            ],
+            "en": [
+              "1 block start of 10–20 m, if allowed"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "Il tratto a ritmo gara serve a sentire il passaggio, non a stancare."
+        ],
+        "en": [
+          "The race-pace run is for feel, not fatigue."
+        ]
+      }
+    },
+    {
+      "id": "middle_800_1500",
+      "titolo": {
+        "it": "Il conto alla rovescia: 800 e 1500 metri",
+        "en": "The countdown: 800 and 1500 meters"
+      },
+      "durata_totale_min": 50,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise",
+            "en": "Raise"
+          },
+          "inizio_min": -50,
+          "fine_min": -38,
+          "durata_min": 12,
+          "esercizi": {
+            "it": [
+              "corsa leggera 9–10 min",
+              "skip basso, skip alto, calciata, passo saltellato: 1 × 30 m ciascuno"
+            ],
+            "en": [
+              "easy running 9–10 min",
+              "low skip, A-skip, butt kicks, skipping: 1 × 30 m each"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -38,
+          "fine_min": -32,
+          "durata_min": 6,
+          "esercizi": {
+            "it": [
+              "affondi con torsione 6 per gamba",
+              "slanci avanti e laterali 10 per gamba",
+              "caviglia al muro 10",
+              "pogo 2 × 15"
+            ],
+            "en": [
+              "lunges with rotation 6 per leg",
+              "front and side leg swings 10 per leg",
+              "wall ankle rocks 10",
+              "pogo jumps 2 × 15"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -32,
+          "fine_min": -22,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "allunghi 4 × 50–60 m, ritorno camminando",
+              "1 × 200 m continuo a ritmo gara"
+            ],
+            "en": [
+              "strides 4 × 50–60 m, walk back",
+              "1 × 200 m continuous at race pace"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Camera d’appello",
+            "en": "Call room"
+          },
+          "inizio_min": -22,
+          "fine_min": -2,
+          "durata_min": 20,
+          "esercizi": {
+            "it": [
+              "indumenti caldi",
+              "camminata",
+              "2–3 slanci per gamba"
+            ],
+            "en": [
+              "warm clothes",
+              "walking",
+              "2–3 leg swings per leg"
+            ]
+          }
+        },
+        {
+          "tipo": "final",
+          "nome": {
+            "it": "In pista",
+            "en": "On the track"
+          },
+          "inizio_min": -2,
+          "fine_min": 0,
+          "durata_min": 2,
+          "esercizi": {
+            "it": [
+              "1 allungo breve, se consentito"
+            ],
+            "en": [
+              "1 short stride, if allowed"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "Il 200 a ritmo gara viene da Ingham e colleghi, IJSPP 2013."
+        ],
+        "en": [
+          "The race-pace 200 comes from Ingham et al., IJSPP 2013."
+        ]
+      }
+    },
+    {
+      "id": "jumps",
+      "titolo": {
+        "it": "Il conto alla rovescia: salti",
+        "en": "The countdown: jumps"
+      },
+      "durata_totale_min": 50,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise",
+            "en": "Raise"
+          },
+          "inizio_min": -50,
+          "fine_min": -40,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "corsa leggera 4 min",
+              "skip basso, skip alto, calciata: 2 × 20 m ciascuno",
+              "skip di rincorsa 2 × 20 m"
+            ],
+            "en": [
+              "easy jog 4 min",
+              "low skip, A-skip, butt kicks: 2 × 20 m each",
+              "run-up skips 2 × 20 m"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -40,
+          "fine_min": -30,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "affondi con torsione 6 per gamba",
+              "slanci 10 per gamba",
+              "caviglia al muro 10",
+              "pogo 2 × 15",
+              "balzi bassi a piedi pari 2 × 5",
+              "balzi alternati 2 × 5"
+            ],
+            "en": [
+              "lunges with rotation 6 per leg",
+              "leg swings 10 per leg",
+              "wall ankle rocks 10",
+              "pogo 2 × 15",
+              "low two-foot hops 2 × 5",
+              "bounds 2 × 5"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -30,
+          "fine_min": -20,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "4 rincorse brevi di 6–8 appoggi con stacco",
+              "2 rincorse complete per controllare i riferimenti"
+            ],
+            "en": [
+              "4 short run-ups of 6–8 steps with take-off",
+              "2 full run-ups to check the marks"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Appello e pedana",
+            "en": "Call room and runway"
+          },
+          "inizio_min": -20,
+          "fine_min": 0,
+          "durata_min": 20,
+          "esercizi": {
+            "it": [
+              "prove di riscaldamento concesse dai giudici",
+              "indumenti caldi"
+            ],
+            "en": [
+              "warm-up trials allowed by the officials",
+              "warm clothes"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "Tra un salto e l’altro: se l’attesa supera i 10 minuti, skip alto 10 m e 2 balzi."
+        ],
+        "en": [
+          "Between jumps: if the wait exceeds 10 minutes, A-skip 10 m and 2 bounds."
+        ]
+      }
+    },
+    {
+      "id": "heat_final_same_day",
+      "titolo": {
+        "it": "Batteria e finale nello stesso giorno",
+        "en": "Heat and final on the same day"
+      },
+      "durata_totale_min": 40,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise breve",
+            "en": "Short Raise"
+          },
+          "inizio_min": -40,
+          "fine_min": -34,
+          "durata_min": 6,
+          "esercizi": {
+            "it": [
+              "corsa leggera 3 min",
+              "skip basso, skip alto, calciata: 1 × 20 m ciascuno"
+            ],
+            "en": [
+              "easy jog 3 min",
+              "low skip, A-skip, butt kicks: 1 × 20 m each"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -34,
+          "fine_min": -28,
+          "durata_min": 6,
+          "esercizi": {
+            "it": [
+              "miniband 10 passi per lato",
+              "slanci 8 per gamba",
+              "pogo 1 × 15"
+            ],
+            "en": [
+              "mini-band 10 steps each way",
+              "leg swings 8 per leg",
+              "pogo 1 × 15"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate ½",
+            "en": "Potentiate ½"
+          },
+          "inizio_min": -28,
+          "fine_min": -20,
+          "durata_min": 8,
+          "esercizi": {
+            "it": [
+              "1 allungo progressivo di 60 m",
+              "1–2 partenze di 20 m"
+            ],
+            "en": [
+              "1 build-up of 60 m",
+              "1–2 starts of 20 m"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Camera d’appello",
+            "en": "Call room"
+          },
+          "inizio_min": -20,
+          "fine_min": 0,
+          "durata_min": 20,
+          "esercizi": {
+            "it": [
+              "indumenti caldi",
+              "ogni 5 min: skip alto 10 m, 5 pogo, 2 slanci per gamba"
+            ],
+            "en": [
+              "warm clothes",
+              "every 5 min: A-skip 10 m, 5 pogo jumps, 2 leg swings per leg"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "Quando tra batteria e finale passa più di un’ora. Prima: recupero,",
+          "liquidi e indumenti caldi."
+        ],
+        "en": [
+          "When more than an hour passes between heat and final. Before that: recovery,",
+          "fluids and warm clothes."
+        ]
+      }
+    },
+    {
+      "id": "relay_4x100",
+      "titolo": {
+        "it": "Il conto alla rovescia: staffetta 4x100",
+        "en": "The countdown: 4x100 relay"
+      },
+      "durata_totale_min": 60,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise",
+            "en": "Raise"
+          },
+          "inizio_min": -60,
+          "fine_min": -50,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "corsa leggera 4 min",
+              "skip basso, skip alto, calciata: 2 × 20 m ciascuno",
+              "passo saltellato 1 × 20 m",
+              "incrociata 1 × 20 m per lato"
+            ],
+            "en": [
+              "easy jog 4 min",
+              "low skip, A-skip, butt kicks: 2 × 20 m each",
+              "skipping 1 × 20 m",
+              "carioca 1 × 20 m each side"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -50,
+          "fine_min": -40,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "camminata laterale con miniband 10 passi per lato",
+              "ponte glutei 2 × 8",
+              "pogo 2 × 15",
+              "affondi con torsione 6 per gamba",
+              "slanci 10 per gamba",
+              "caviglia al muro 10"
+            ],
+            "en": [
+              "mini-band side walk 10 steps each way",
+              "glute bridge 2 × 8",
+              "pogo jumps 2 × 15",
+              "lunges with rotation 6 per leg",
+              "leg swings 10 per leg",
+              "wall ankle rocks 10"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -40,
+          "fine_min": -25,
+          "durata_min": 15,
+          "esercizi": {
+            "it": [
+              "allunghi progressivi 2 × 60 m",
+              "cambi a coppie camminando e di corsa leggera 2 ×",
+              "2–3 cambi a velocità di gara partendo dal segno",
+              "1 partenza in curva (prima frazione)"
+            ],
+            "en": [
+              "build-ups 2 × 60 m",
+              "paired changeovers walking and jogging 2 ×",
+              "2–3 race-speed changeovers off the mark",
+              "1 bend start (first leg)"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Camera d’appello",
+            "en": "Call room"
+          },
+          "inizio_min": -25,
+          "fine_min": -4,
+          "durata_min": 21,
+          "esercizi": {
+            "it": [
+              "indumenti caldi",
+              "skip alto e pogo ogni 5 min",
+              "ripasso dei segni con i compagni"
+            ],
+            "en": [
+              "warm clothes",
+              "A-skip and pogo every 5 min",
+              "review marks with teammates"
+            ]
+          }
+        },
+        {
+          "tipo": "final",
+          "nome": {
+            "it": "In pista",
+            "en": "On the track"
+          },
+          "inizio_min": -4,
+          "fine_min": 0,
+          "durata_min": 4,
+          "esercizi": {
+            "it": [
+              "controllo del segno",
+              "1 avvio, se consentito"
+            ],
+            "en": [
+              "check the mark",
+              "1 start, if allowed"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "I cambi si provano solo se la manifestazione mette a disposizione uno spazio."
+        ],
+        "en": [
+          "Changeovers are practiced only if the meet provides a space for it."
+        ]
+      }
+    },
+    {
+      "id": "combined_between_events",
+      "titolo": {
+        "it": "Prove multiple: tra una gara e l’altra",
+        "en": "Combined events: between events"
+      },
+      "durata_totale_min": 30,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise breve",
+            "en": "Short Raise"
+          },
+          "inizio_min": -30,
+          "fine_min": -25,
+          "durata_min": 5,
+          "esercizi": {
+            "it": [
+              "corsa leggera 3 min",
+              "skip basso, skip alto, calciata: 1 × 20 m ciascuno"
+            ],
+            "en": [
+              "easy jog 3 min",
+              "low skip, A-skip, butt kicks: 1 × 20 m each"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -25,
+          "fine_min": -18,
+          "durata_min": 7,
+          "esercizi": {
+            "it": [
+              "solo i distretti della prova successiva: slanci, affondi con torsione, pogo"
+            ],
+            "en": [
+              "only what the next event needs: leg swings, lunges with rotation, pogo"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -18,
+          "fine_min": -8,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "gesti della prova: 2 partenze di 20 m, 2–3 rincorse brevi o 3–4 lanci leggeri"
+            ],
+            "en": [
+              "event movements: 2 starts of 20 m, 2–3 short run-ups or 3–4 light throws"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Attesa",
+            "en": "Waiting"
+          },
+          "inizio_min": -8,
+          "fine_min": 0,
+          "durata_min": 8,
+          "esercizi": {
+            "it": [
+              "indumenti caldi",
+              "1–2 stimoli brevi prima della prova"
+            ],
+            "en": [
+              "warm clothes",
+              "1–2 short stimuli before the event"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "Prima della prima prova: la scheda completa della specialità.",
+          "Tra le prove: recupero, liquidi, cibo leggero e indumenti caldi."
+        ],
+        "en": [
+          "Before the first event: the full card for that event.",
+          "Between events: recovery, fluids, light food and warm clothes."
+        ]
+      }
+    },
+    {
+      "id": "cross_country",
+      "titolo": {
+        "it": "Il conto alla rovescia: corsa campestre",
+        "en": "The countdown: cross country"
+      },
+      "durata_totale_min": 45,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise",
+            "en": "Raise"
+          },
+          "inizio_min": -45,
+          "fine_min": -33,
+          "durata_min": 12,
+          "esercizi": {
+            "it": [
+              "corsa leggera 10 min sul percorso, per conoscere il terreno",
+              "skip basso e calciata: 1 × 20 m ciascuno"
+            ],
+            "en": [
+              "easy running 10 min on the course, to learn the ground",
+              "low skip and butt kicks: 1 × 20 m each"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -33,
+          "fine_min": -27,
+          "durata_min": 6,
+          "esercizi": {
+            "it": [
+              "affondi con torsione 6 per gamba",
+              "slanci 10 per gamba",
+              "caviglia al muro 10"
+            ],
+            "en": [
+              "lunges with rotation 6 per leg",
+              "leg swings 10 per leg",
+              "wall ankle rocks 10"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -27,
+          "fine_min": -17,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "allunghi 4 × 80 m sull’erba con le scarpe chiodate, l’ultimo in leggera salita",
+              "1 partenza di 50 m al ritmo del via"
+            ],
+            "en": [
+              "strides 4 × 80 m on grass in spikes, the last one slightly uphill",
+              "1 start of 50 m at the pace of the gun"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Attesa",
+            "en": "Waiting"
+          },
+          "inizio_min": -17,
+          "fine_min": -2,
+          "durata_min": 15,
+          "esercizi": {
+            "it": [
+              "scarpe allacciate",
+              "indumenti caldi",
+              "saltelli e slanci ogni 5 min"
+            ],
+            "en": [
+              "shoes tied",
+              "warm clothes",
+              "hops and leg swings every 5 min"
+            ]
+          }
+        },
+        {
+          "tipo": "final",
+          "nome": {
+            "it": "In griglia",
+            "en": "On the line"
+          },
+          "inizio_min": -2,
+          "fine_min": 0,
+          "durata_min": 2,
+          "esercizi": {
+            "it": [
+              "1 allungo breve, se consentito"
+            ],
+            "en": [
+              "1 short stride, if allowed"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "Il via di una campestre è veloce e affollato: conviene averlo provato."
+        ],
+        "en": [
+          "A cross-country start is fast and crowded: rehearse it."
+        ]
+      }
+    },
+    {
+      "id": "distance_5000_10000",
+      "titolo": {
+        "it": "Il conto alla rovescia: 5000 e 10000 metri",
+        "en": "The countdown: 5000 and 10,000 meters"
+      },
+      "durata_totale_min": 40,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise",
+            "en": "Raise"
+          },
+          "inizio_min": -40,
+          "fine_min": -28,
+          "durata_min": 12,
+          "esercizi": {
+            "it": [
+              "corsa leggera 10 min",
+              "skip basso, skip alto, calciata: 1 × 20 m ciascuno"
+            ],
+            "en": [
+              "easy running 10 min",
+              "low skip, A-skip, butt kicks: 1 × 20 m each"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -28,
+          "fine_min": -24,
+          "durata_min": 4,
+          "esercizi": {
+            "it": [
+              "affondi con torsione 6 per gamba",
+              "slanci 10 per gamba"
+            ],
+            "en": [
+              "lunges with rotation 6 per leg",
+              "leg swings 10 per leg"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -24,
+          "fine_min": -16,
+          "durata_min": 8,
+          "esercizi": {
+            "it": [
+              "allunghi progressivi 4 × 80 m, fino al ritmo gara e poco oltre"
+            ],
+            "en": [
+              "build-ups 4 × 80 m, up to race pace and slightly faster"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Camera d’appello",
+            "en": "Call room"
+          },
+          "inizio_min": -16,
+          "fine_min": 0,
+          "durata_min": 16,
+          "esercizi": {
+            "it": [
+              "indumenti caldi, o all’ombra se fa caldo",
+              "camminata",
+              "2–3 slanci per gamba"
+            ],
+            "en": [
+              "warm clothes, or shade in the heat",
+              "walking",
+              "2–3 leg swings per leg"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "Con il caldo accorcia il Raise: il riscaldamento non deve alzare troppo la temperatura centrale."
+        ],
+        "en": [
+          "In the heat, shorten the Raise: the warm-up should not raise core temperature too much."
+        ]
+      }
+    },
+    {
+      "id": "road_half_marathon",
+      "titolo": {
+        "it": "Il conto alla rovescia: mezza maratona e maratona",
+        "en": "The countdown: half marathon and marathon"
+      },
+      "durata_totale_min": 30,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise",
+            "en": "Raise"
+          },
+          "inizio_min": -30,
+          "fine_min": -20,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "corsa molto leggera 8–10 min"
+            ],
+            "en": [
+              "very easy running 8–10 min"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -20,
+          "fine_min": -15,
+          "durata_min": 5,
+          "esercizi": {
+            "it": [
+              "slanci 10 per gamba",
+              "affondi con torsione 6 per gamba"
+            ],
+            "en": [
+              "leg swings 10 per leg",
+              "lunges with rotation 6 per leg"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -15,
+          "fine_min": -10,
+          "durata_min": 5,
+          "esercizi": {
+            "it": [
+              "3 allunghi di 60 m fino al ritmo gara, ritorno camminando"
+            ],
+            "en": [
+              "3 strides of 60 m up to race pace, walk back"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Griglia",
+            "en": "Start pen"
+          },
+          "inizio_min": -10,
+          "fine_min": 0,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "indumenti da buttare o un sacco",
+              "camminata",
+              "saltelli sul posto"
+            ],
+            "en": [
+              "throwaway layer or a bin bag",
+              "walking",
+              "hops in place"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "Più lunga è la gara, più breve e leggero il riscaldamento: i primi chilometri,",
+          "corsi con prudenza, completano il riscaldamento."
+        ],
+        "en": [
+          "The longer the race, the shorter and lighter the warm-up: the first kilometers,",
+          "run with caution, complete the warm-up."
+        ]
+      }
+    },
+    {
+      "id": "race_walking",
+      "titolo": {
+        "it": "Il conto alla rovescia: marcia",
+        "en": "The countdown: race walking"
+      },
+      "durata_totale_min": 40,
+      "fasi": [
+        {
+          "tipo": "raise",
+          "nome": {
+            "it": "Raise",
+            "en": "Raise"
+          },
+          "inizio_min": -40,
+          "fine_min": -30,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "marcia lenta 6 min",
+              "andature di marcia: rotazione d’anca accentuata, braccia basse: 1 × 50 m ciascuna"
+            ],
+            "en": [
+              "easy walking 6 min",
+              "race-walk drills: exaggerated hip rotation, low arms: 1 × 50 m each"
+            ]
+          }
+        },
+        {
+          "tipo": "activate_mobilise",
+          "nome": {
+            "it": "Activate + Mobilise",
+            "en": "Activate + Mobilise"
+          },
+          "inizio_min": -30,
+          "fine_min": -24,
+          "durata_min": 6,
+          "esercizi": {
+            "it": [
+              "rotazioni d’anca 10 per lato",
+              "slanci laterali 10 per gamba",
+              "caviglia al muro 10"
+            ],
+            "en": [
+              "hip circles 10 each side",
+              "lateral leg swings 10 per leg",
+              "wall ankle rocks 10"
+            ]
+          }
+        },
+        {
+          "tipo": "potentiate",
+          "nome": {
+            "it": "Potentiate",
+            "en": "Potentiate"
+          },
+          "inizio_min": -24,
+          "fine_min": -14,
+          "durata_min": 10,
+          "esercizi": {
+            "it": [
+              "progressioni di marcia 4 × 100 m fino al ritmo gara",
+              "1 × 200 m a ritmo gara"
+            ],
+            "en": [
+              "race-walk build-ups 4 × 100 m up to race pace",
+              "1 × 200 m at race pace"
+            ]
+          }
+        },
+        {
+          "tipo": "wait",
+          "nome": {
+            "it": "Camera d’appello",
+            "en": "Call room"
+          },
+          "inizio_min": -14,
+          "fine_min": 0,
+          "durata_min": 14,
+          "esercizi": {
+            "it": [
+              "indumenti caldi",
+              "marcia lenta",
+              "rotazioni d’anca ogni 5 min"
+            ],
+            "en": [
+              "warm clothes",
+              "easy walking",
+              "hip circles every 5 min"
+            ]
+          }
+        }
+      ],
+      "note": {
+        "it": [
+          "La tecnica deve essere regolare dal primo metro: i giudici la valutano dal via."
+        ],
+        "en": [
+          "Technique must be legal from the first meter: judges watch from the start."
+        ]
+      }
+    }
+  ]
+}

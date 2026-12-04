@@ -4,6 +4,7 @@ import { Api, isOffline } from './api.js';
 import { Demo } from './demo.js';
 import { Store } from './store.js';
 import { CHANNELS, HEALTH, drawProfile, drawTrack, drawRings, el, face } from './track.js';
+import { COLORS, WORDS, alerts as rampAlerts, models as rampModels, notes as rampNotes, plan as rampPlan, shortTitle, where as rampWhere } from './ramp.js';
 
 const LANES = ['ala', 'lat', 'aer', 'for', 'tec'], ZONES = ['sog', 'vo2'];
 const DAY_NAMES = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
@@ -54,12 +55,12 @@ const S = { tab: 'pista', monday: mondayOf(today()), sel: weekday(today()), week
 api.refused = () => { store.clearCopies(); S.ready = false; S.weeks.clear(); };
 
 let toastTimer;
-function toast(text) {
+function toast(text, ms = 3500) {
   document.querySelector('.toast')?.remove();
   const t = h('div', { class: 'toast', role: 'status' }, text);
   document.body.append(t);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.remove(), 3500);
+  toastTimer = setTimeout(() => t.remove(), ms);
 }
 async function run(work) {
   try { await work(); } catch (e) { toast(isOffline(e) ? "Senza rete: riprova quando c'è campo." : e.message); if (!api.signedIn) render(); }
@@ -581,6 +582,10 @@ function forma() {
     h('div', { class: 'seg' }, [['form', 'Forma'], ['week', 'Settimana'], ['month', 'Mese']].map(([m, t]) => h('button', { class: S.cal === m ? 'on' : '', onclick: () => { if (m === 'month') openMonth(S.month); else go({ cal: m }); } }, t))),
     h('div', { class: 'row' }),
     ...(S.cal === 'form' ? formView() : S.cal === 'week' ? straight() : monthView()),
+    // the report of the coach, at the end of Forma (variant B of 04/12/2026: «Scheda» left the bar)
+    h('h2', {}, 'Il tuo report'),
+    h('button', { class: 'item tool-row', onclick: openScheda }, icon(DOC, 30),
+      h('span', {}, h('b', {}, 'Il tuo report'), h('small', {}, S.lastReport ? `Da ${S.lastReport.from} · ${dayMonth(S.lastReport.date)}` : 'Quello che ti manda il coach')), '›'),
   ];
 }
 
@@ -591,6 +596,7 @@ async function shape() {
 function openForma() {
   run(async () => {
     try { await shape(); } catch (e) { if (!isOffline(e)) throw e; }
+    S.lastReport = await copy('report');
     go({ tab: 'forma', form: null, cal: S.fit ? 'form' : 'week' });
   });
 }
@@ -823,13 +829,351 @@ async function signOut() {
 function scheda() {
   const list = S.reports || [], r = list[S.report || 0];
   return [
+    h('button', { class: 'link', onclick: openForma }, '‹ Forma'),
     r ? [h('small', {}, `Da ${r.from} · ${dayMonth(r.date)}`), h('h1', {}, 'Il tuo report'), h('img', { class: 'report', src: r.url, alt: `Report del ${dayMonth(r.date)}` })]
       : [h('h1', {}, 'Il tuo report'), h('p', { class: 'center' }, S.offline ? 'Il report si vede con la rete.' : 'Il tuo coach non ha ancora pubblicato un report.')],
     list.length > 1 && h('h2', {}, 'Report precedenti'),
     list.map((x, i) => i !== (S.report || 0) && h('button', { class: 'item', onclick: () => { go({ report: i }); window.scrollTo(0, 0); } }, h('b', {}, short(x.date)), h('div', {}, `Da ${x.from}`))),
-    h('div', { class: 'row' }), !demo && h('button', { class: 'link', onclick: signOut }, 'Esci dall\'account'),
   ];
 }
+
+// ---------------------------------------------------------------- Strumenti (variant B of 04/12/2026): a list, each tool on its page
+// The stopwatch and the countdown live on the phone only (localStorage, not the cloud), as moments: closing the app does not stop
+// them, reopening it finds them where they are. A web page sounds only while it is open on the screen: while a tool runs the screen
+// stays on (Screen Wake Lock, where the phone has it), and the page says so.
+const TOOLS_KEY = 'dok.tools';
+const tools = (() => { try { return JSON.parse(localStorage.getItem(TOOLS_KEY)) || {}; } catch { return {}; } })();
+const keepTools = () => { try { localStorage.setItem(TOOLS_KEY, JSON.stringify(tools)); } catch { /* a private window: they last the page */ } };
+const TIMER = ['M12 3a9 9 0 1 0 9 9', 'M12 3v4', 'M12 12l5-5'];
+
+/** 83.45 s as «1:23.45», over an hour «1:02:03.45». */
+function watchText(ms) {
+  const cs = Math.floor(ms / 10), s = Math.floor(cs / 100), m = Math.floor(s / 60), hh = Math.floor(m / 60);
+  const two = n => String(n).padStart(2, '0');
+  return (hh ? `${hh}:${two(m % 60)}` : String(m)) + `:${two(s % 60)}.${two(cs % 100)}`;
+}
+/** Seconds left, rounded up: «2:14». */
+const leftText = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const clockAt = ms => new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' }).format(ms);
+
+// ---- the stopwatch: { start: when it went (null stopped), before: the time of the runs before, laps: the total at each lap }
+const watch = () => tools.watch || (tools.watch = { start: null, before: 0, laps: [] });
+const watchNow = () => { const w = watch(); return w.before + (w.start ? Date.now() - w.start : 0); };
+function watchKey(what) {
+  const w = watch();
+  if (what === 'go') w.start = Date.now();
+  else if (what === 'stop') { w.before = watchNow(); w.start = null; }
+  else if (what === 'lap') w.laps.push(watchNow());
+  else if (what === 'reset') Object.assign(w, { start: null, before: 0, laps: [] });
+  keepTools(); awake(); render();
+}
+function watchPage() {
+  const w = watch(), going = !!w.start;
+  const laps = w.laps.map((t, i) => ({ n: i + 1, t: t - (w.laps[i - 1] || 0) })).reverse();
+  return [
+    h('button', { class: 'link', onclick: () => go({ tool: null }) }, '‹ Strumenti'), h('h1', {}, 'Cronometro'),
+    h('div', { class: 'clock', 'data-tick': 'watch' }, watchText(watchNow())),
+    h('div', { class: 'btns two' }, going
+      ? [h('button', { class: 'btn alt', onclick: () => watchKey('lap') }, 'Giro'), h('button', { class: 'btn stop', onclick: () => watchKey('stop') }, 'Stop')]
+      : [h('button', { class: 'btn quiet', disabled: !watchNow(), onclick: () => watchKey('reset') }, 'Azzera'), h('button', { class: 'btn main', onclick: () => watchKey('go') }, watchNow() ? 'Riparti' : 'Via')]),
+    laps.length > 0 && [h('h2', {}, 'Giri'), laps.map((l, i) => h('div', { class: 'item lap' }, h('b', {}, String(l.n)), h('span', {}, watchText(l.t)),
+      laps[i + 1] && h('small', {}, (l.t <= laps[i + 1].t ? '−' : '+') + (Math.abs(l.t - laps[i + 1].t) / 1000).toFixed(2))))],
+    h('p', { class: 'sm' }, "Lo schermo resta acceso mentre il cronometro va. Anche chiudendo l'app il tempo continua: riaprendola lo ritrovi."),
+  ];
+}
+
+// ---- the countdown: the choice { secs, times, warn }, and the run { n, end (running), left (paused), fired, over (ended at) }
+const WARNS = [['half', 'A metà'], ['30', '30″ prima'], ['10', '10″ prima'], ['end', 'Alla fine']];
+const SPANS = [30, 60, 120, 180, 240, 300, 480];
+const timer = () => tools.timer || (tools.timer = { secs: 180, times: 1, warn: ['30', 'end'], run: null });
+const timerLeft = r => r.end ? r.end - Date.now() : r.left;
+/** A warning that has room in [secs]: half from 20″, 30″ before in more than 30″, 10″ before in more than 10″; the end always. */
+const fits = (k, secs) => k === 'half' ? secs >= 20 : k === '30' ? secs > 30 : k === '10' ? secs > 10 : k === 'end';
+let audio;
+/** Beeps from the phone, after a touch (the phones let a page sound only then); [long] the end. Vibration where there is one. */
+function beep(times, long = false) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < times; i++) {
+      const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * (long ? 0.55 : 0.25), d = long ? 0.4 : 0.12;
+      o.frequency.value = long ? 880 : 1320; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(0.6, at); g.gain.exponentialRampToValueAtTime(0.001, at + d);
+      o.start(at); o.stop(at + d + 0.02);
+    }
+  } catch { /* no sound on this phone */ }
+  navigator.vibrate?.(long ? [400, 150, 400, 150, 400] : [120]);
+}
+function timerKey(what) {
+  const t = timer(), r = t.run;
+  if (what === 'go') {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.();
+    t.run = { n: r && r.n < t.times && !r.end && r.left == null ? r.n + 1 : 1, end: Date.now() + t.secs * 1000, left: null, fired: [], over: null };
+  } else if (what === 'pause') { r.left = timerLeft(r); r.end = null; }
+  else if (what === 'resume') { r.end = Date.now() + r.left; r.left = null; }
+  else if (what === 'stop') t.run = null;
+  keepTools(); awake(); render();
+}
+/** The warnings due at this moment, once each; the end closes the run. With the app closed nothing sounds: the end is said on return. */
+function timerCheck(sound) {
+  const t = timer(), r = t.run;
+  if (!r?.end) return false;
+  const left = r.end - Date.now(), due = [];
+  if (t.warn.includes('half') && fits('half', t.secs) && left <= t.secs * 500) due.push('half');
+  if (t.warn.includes('30') && fits('30', t.secs) && left <= 30000) due.push('30');
+  if (t.warn.includes('10') && fits('10', t.secs)) { if (left <= 10000) due.push('10'); for (const k of [3, 2, 1]) if (left <= k * 1000) due.push(`s${k}`); }
+  if (left <= 0) due.push('end');
+  const fresh = due.filter(k => !r.fired.includes(k));
+  if (!fresh.length) return false;
+  r.fired.push(...fresh);
+  if (fresh.includes('end')) {
+    r.over = Date.now() - left; r.end = null; r.left = null;
+    if (sound && left > -5000 && t.warn.includes('end')) beep(3, true);
+  } else if (sound && left > -2000) beep(fresh.some(k => k[0] === 's') && !fresh.includes('10') ? 1 : 2);
+  keepTools(); awake();
+  return true;
+}
+function timerPage() {
+  const t = timer(), r = t.run, set = patch => { Object.assign(t, patch); keepTools(); render(); };
+  const back = h('button', { class: 'link', onclick: () => go({ tool: null }) }, '‹ Strumenti');
+  if (r && (r.end || r.left != null)) {
+    const left = timerLeft(r), R = 108, C = 2 * Math.PI * R, svg = el('svg', { viewBox: '0 0 260 260', width: 260, height: 260, 'aria-hidden': 'true' });
+    el('circle', { class: 'track', cx: 130, cy: 130, r: R, fill: 'none', 'stroke-width': 16 }, svg);
+    el('circle', { class: 'arc', cx: 130, cy: 130, r: R, fill: 'none', 'stroke-width': 16, 'stroke-linecap': 'round', transform: 'rotate(-90 130 130)',
+      'stroke-dasharray': `${C * Math.max(0, left) / (t.secs * 1000)} ${C}`, 'data-c': C }, svg);
+    return [back, h('h1', {}, t.times > 1 ? 'Recupero' : 'Conto alla rovescia'),
+      h('small', {}, [t.times > 1 && `Volta ${r.n} di ${t.times}`, ...WARNS.filter(([k]) => t.warn.includes(k) && fits(k, t.secs)).map(([, w]) => `avviso ${w.toLowerCase()}`)].filter(Boolean).join(' · ')),
+      h('div', { class: 'ring' }, svg, h('div', { class: 'clock', 'data-tick': 'timer' }, leftText(left))),
+      h('div', { class: 'btns two' }, r.end ? h('button', { class: 'btn alt', onclick: () => timerKey('pause') }, 'Pausa') : h('button', { class: 'btn main', onclick: () => timerKey('resume') }, 'Riprendi'),
+        h('button', { class: 'btn quiet', onclick: () => timerKey('stop') }, 'Ferma')),
+      h('p', { class: 'sm' }, "Tieni l'app aperta: lo schermo resta acceso. A schermo spento o in un'altra app l'avviso può non suonare.")];
+  }
+  if (r?.over) {
+    const more = r.n < t.times, late = Date.now() - r.over > 5000;
+    return [back, h('h1', {}, more ? `Volta ${r.n} di ${t.times} finita` : 'Finito'),
+      h('p', {}, late ? `Finito alle ${clockAt(r.over)}.` : more ? 'Quando hai finito la prova, fai partire il recupero dopo.' : t.times > 1 ? `Tutte le ${t.times} volte.` : 'Il tempo è finito.'),
+      h('div', { class: 'btns two' }, h('button', { class: 'btn quiet', onclick: () => timerKey('stop') }, more ? 'Basta' : 'Chiudi'),
+        h('button', { class: 'btn main', onclick: () => timerKey('go') }, more ? `Via · volta ${r.n + 1}` : 'Ancora'))];
+  }
+  // «Altro…» stays open even when the time written is one of the list
+  const own = !!t.own || !SPANS.includes(t.secs);
+  const pick = (on, text, act) => h('button', { class: 'pick' + (on ? ' on' : ''), onclick: act }, text);
+  const span = s => s < 60 ? `${s}″` : `${s / 60}′`;
+  return [back, h('h1', {}, 'Conto alla rovescia'),
+    h('label', { class: 'q' }, 'Quanto'), h('div', { class: 'picks' }, SPANS.map(s => pick(!own && t.secs === s, span(s), () => set({ secs: s, own: false }))), pick(own, 'Altro…', () => set({ own: true }))),
+    own && h('div', { class: 'own' }, h('input', { type: 'number', inputmode: 'numeric', min: 0, max: 99, value: Math.floor(t.secs / 60), 'aria-label': 'Minuti', onchange: e => set({ secs: Math.max(1, (+e.target.value || 0) * 60 + t.secs % 60) }) }), h('span', {}, 'min'),
+      h('input', { type: 'number', inputmode: 'numeric', min: 0, max: 59, value: t.secs % 60, 'aria-label': 'Secondi', onchange: e => set({ secs: Math.max(1, Math.floor(t.secs / 60) * 60 + Math.min(59, +e.target.value || 0)) }) }), h('span', {}, 's')),
+    h('label', { class: 'q' }, 'Quante volte'), h('div', { class: 'picks' }, [1, 2, 3, 4, 5, 6, 8, 10].map(n => pick(t.times === n, String(n), () => set({ times: n })))),
+    h('label', { class: 'q' }, 'Avvisi'), h('div', { class: 'picks' }, WARNS.map(([k, w]) => pick(t.warn.includes(k), w, () => set({ warn: t.warn.includes(k) ? t.warn.filter(x => x !== k) : [...t.warn, k] })))),
+    h('p', { class: 'sm' }, 'Suono; sui telefoni Android anche la vibrazione. Con più volte, ogni recupero parte quando tocchi Via.'),
+    h('div', { class: 'row' }), h('button', { class: 'btn main', onclick: () => timerKey('go') }, 'Via')];
+}
+
+// ---- the pre-race warm-up (RAMP, variant A of 04/12/2026, docs/ruoli.md §15): the models are countdown-pregara.json, the sums
+// ramp.js. With no cloud: the alerts sound while the app is open on the screen, which stays on and is locked to the touch; on
+// Android they go out also as notifications of the phone, and a watch tied to the phone gets them.
+const RL = (navigator.language || 'it').toLowerCase().startsWith('it') ? 'it' : 'en', RW = WORDS[RL];
+const FLAG = ['M6 21V4', 'M6 5h12l-3 4 3 4H6'];
+let rampList = null;
+async function rampData() {
+  if (!rampList) rampList = rampModels(await (await fetch('countdown-pregara.json')).json());
+  return rampList;
+}
+/** The choice { model, t0, call, heat as «hh:mm», watch } and the run { model, t0, plan, fired, over, lost } of the countdown. */
+const ramp = () => tools.ramp || (tools.ramp = { model: 'sprint_100_200', t0: '', call: '', heat: '', watch: true, run: null });
+/** «15:00» today, on the clock of the phone. */
+const atToday = hhmm => { const [hh, mm] = hhmm.split(':').map(Number), d = new Date(); d.setHours(hh, mm, 0, 0); return d.getTime(); };
+const hour = ms => new Intl.DateTimeFormat(RL === 'it' ? 'it-IT' : 'en-GB', { hour: '2-digit', minute: '2-digit' }).format(ms);
+/** 1572 s as «26:12», over an hour «1:02:03»; [minus] in front when the start is still to come. */
+function span(ms, minus = false) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, two = n => String(n).padStart(2, '0');
+  return (minus ? '−' : '') + (hh ? `${hh}:${two(mm)}` : String(mm)) + `:${two(s % 60)}`;
+}
+const rampNow = run => (Date.now() - run.t0) / 60000;
+const rampLive = () => { const run = ramp().run; return !!run && !run.over; };
+
+/** The bar of the phases in proportion to their minutes, as on the cards of the guide; with the mark of now while it runs. */
+function rampBar(p, mark) {
+  const from = p.phases[0].start, total = -from;
+  return h('div', { class: 'ramp-bar' }, h('div', { class: 'segs' }, p.phases.map(f => { const i = h('i', { bg: COLORS[f.tipo] }); i.style.flex = String(f.end - f.start); return i; })),
+    mark != null && (() => { const b = h('b', { class: 'mark', 'data-tick': 'ramp-mark' }); b.style.left = `${Math.min(100, Math.max(0, (mark - from) / total * 100))}%`; return b; })());
+}
+function rampSetup() {
+  if (!rampList) { run(async () => { await rampData(); render(); }); return [h('p', { class: 'center' }, 'Un attimo…')]; }
+  const r = ramp(), m = rampList.find(x => x.id === r.model) || rampList[0], set = patch => { Object.assign(r, patch); keepTools(); render(); };
+  const t0 = r.t0 ? atToday(r.t0) : null, rel = ms => (ms - t0) / 60000, now = t0 ? rel(Date.now()) : null;
+  const p = rampPlan(m, RL, { call: t0 && r.call ? rel(atToday(r.call)) : null, now });
+  const at = x => t0 ? hour(t0 + x * 60000) : `−${-x}′`, past = t0 && now >= 0;
+  const time = (label, key, extra) => h('div', { class: 'ramp-time' }, h('label', { class: 'q' }, label),
+    h('input', { type: 'time', value: r[key], 'aria-label': label, onchange: e => set({ [key]: e.target.value }) }), extra && h('small', {}, extra));
+  const heat = m.id === 'heat_final_same_day';
+  const watch = 'Notification' in window && 'serviceWorker' in navigator;
+  return [
+    h('button', { class: 'link', onclick: () => go({ tool: null }) }, '‹ Strumenti'), h('h1', {}, RW.title),
+    h('label', { class: 'q' }, RW.race),
+    h('select', { class: 'race', 'aria-label': RW.race, onchange: e => set({ model: e.target.value }) }, rampList.map(x => h('option', { value: x.id, selected: x.id === m.id }, shortTitle(x, RL)))),
+    h('small', {}, RW.minutes(m.durata_totale_min)),
+    h('div', { class: 'ramp-times' }, time(RW.start, 't0'), time(RW.call, 'call', RW.optional)),
+    heat && time(RW.heatTime, 'heat', RW.heatHint),
+    heat && t0 && r.heat && t0 - atToday(r.heat) < 3600000 && h('p', { class: 'ramp-warn' }, RW.heat),
+    p.early > 0 && h('p', { class: 'ramp-warn' }, RW.early(Math.round(p.early))),
+    p.short && !past && h('p', { class: 'ramp-warn' }, RW.short),
+    h('h2', {}, RW.plan), rampBar(p),
+    h('div', { class: 'ramp-plan' }, p.phases.map(f => h('div', {}, h('i', { bg: COLORS[f.tipo] }), h('b', {}, at(f.start)), h('span', {}, f.nome, f.reduced && h('small', {}, ` · ${RW.reduced}`)), h('small', {}, `${Math.round(f.end - f.start)}′`))),
+      h('div', {}, h('i', { class: 'go' }), h('b', {}, t0 ? hour(t0) : '0′'), h('span', {}, h('b', {}, RW.startAt)))),
+    rampNotes(m, RL).map(n => h('p', { class: 'sm' }, n)),
+    watch && h('button', { class: 'pick' + (r.watch ? ' on' : ''), onclick: () => set({ watch: !r.watch }) }, RW.watch),
+    h('p', { class: 'sm faint' }, RW.disclaimer, ' ', h('a', { class: 'link', href: RW.guide, target: '_blank', rel: 'noopener noreferrer' }, RW.guideLink)),
+    past && h('p', { class: 'err' }, RW.past),
+    h('button', { class: 'btn main', disabled: !t0 || past, onclick: rampStart }, t0 && !past && now < p.phases[0].start ? `${RW.go2} · ${hour(t0 + p.phases[0].start * 60000)}` : RW.go2),
+    h('p', { class: 'sm center-line' }, RW.goNote),
+  ];
+}
+function rampStart() {
+  const r = ramp(), m = rampList.find(x => x.id === r.model), t0 = atToday(r.t0), now = (Date.now() - t0) / 60000;
+  if (!m || now >= 0) return;
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch { /* no sound */ }
+  if (r.watch && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+  const p = rampPlan(m, RL, { call: r.call ? (atToday(r.call) - t0) / 60000 : null, now });
+  // the alerts already gone by do not sound; the first of a late start is due now and does
+  r.run = { model: m.id, t0, plan: p, fired: rampAlerts(p, RL).filter(a => a.at < now - 0.01).map(a => a.id), over: false, lost: false, watch: r.watch };
+  S.rampLock = true; keepTools(); awake(); go({ tool: 'ramp' });
+}
+/** «Sposta la partenza»: the whole plan moves with the start; the alerts are made again from now on, none of the old ones stays. */
+function rampShift(minutes) {
+  const run = ramp().run;
+  run.t0 += minutes * 60000;
+  const now = rampNow(run);
+  run.fired = rampAlerts(run.plan, RL).filter(a => a.at < now - 0.01).map(a => a.id);
+  keepTools(); render();
+}
+const RAMP_SIGNAL = { phase: [1, true, [600]], final: [1, true, [600, 150, 200]], last: [2, false, [200, 100, 200]], routine: [2, false, [150, 100, 150]], minute: [3, false, [200, 100, 200, 100, 200]] };
+/** An alert: its sound, its vibration, its words on the screen and, if wanted and allowed, a notification of the phone. */
+function rampSignal(a, run) {
+  const [n, long, vib] = RAMP_SIGNAL[a.kind];
+  beep(n, long); navigator.vibrate?.(vib);
+  toast(a.text, 9000);
+  if (run.watch && 'Notification' in window && Notification.permission === 'granted') {
+    navigator.serviceWorker?.getRegistration().then(reg => reg?.showNotification('Dok Athlon', { body: a.text, tag: 'ramp', renotify: true, vibrate: vib })).catch(() => {});
+  }
+}
+/** The alerts due now, once each. One just due sounds; older ones (the screen was off) only say they did not. */
+function rampCheck(sound) {
+  const run = ramp().run;
+  if (!run || run.over) return false;
+  const now = rampNow(run), due = rampAlerts(run.plan, RL).filter(a => a.at <= now && !run.fired.includes(a.id));
+  let changed = false;
+  if (due.length) {
+    run.fired.push(...due.map(a => a.id));
+    const last = due.at(-1);
+    if (sound && now - last.at < 10 / 60) { rampSignal(last, run); if (due.length > 1) run.lost = true; } else run.lost = true;
+    changed = true;
+  }
+  const i = rampWhere(run.plan, now).i;
+  if (i !== S.rampPhase) { S.rampPhase = i; changed = true; }
+  if (now >= 0) { run.over = true; changed = true; }
+  if (changed) { keepTools(); awake(); }
+  return changed;
+}
+/** The countdown while it runs (variant A): the time to the start on top, the bar, the phase with its exercises, the next one. */
+function rampRun() {
+  const run = ramp().run, now = rampNow(run), w = rampWhere(run.plan, now), p = run.plan;
+  if (w.over) return [h('div', { class: 'ramp-end' }, h('div', { class: 'clock' }, '0:00'), h('h1', {}, RW.luck), h('p', { class: 'sm' }, RW.stopped(hour(run.t0))),
+    h('button', { class: 'btn alt', onclick: () => { ramp().run = null; keepTools(); awake(); go({ tool: null }); } }, RW.close))];
+  const f = w.i >= 0 ? p.phases[w.i] : p.phases[0], nx = w.next;
+  const unlock = () => { S.rampLock = false; clearTimeout(S.rampRelock); S.rampRelock = setTimeout(() => { S.rampLock = true; render(); }, 30000); render(); };
+  let press;
+  const lock = S.rampLock !== false && h('div', { class: 'ramp-lock', role: 'button', 'aria-label': RW.locked,
+    onpointerdown: () => { press = setTimeout(unlock, 800); }, onpointerup: () => clearTimeout(press), onpointercancel: () => clearTimeout(press), oncontextmenu: e => e.preventDefault() },
+    h('div', { class: 'ramp-lockbar' }, icon(LOCK, 18), h('span', {}, RW.locked)));
+  const shift = S.rampMove && h('div', { class: 'ramp-move' }, h('input', { type: 'time', value: hour(run.t0), 'aria-label': RW.move,
+    onchange: e => { S.rampMove = false; rampShift(Math.round((atToday(e.target.value) - run.t0) / 60000)); } }));
+  const card = (color, ...kids) => { const c = h('div', { class: 'card ramp-card' }, ...kids); if (color) c.style.borderLeftColor = color; return c; };
+  return [
+    h('div', { class: 'ramp-top' }, h('small', {}, RW.toStart(hour(run.t0))), h('div', { class: 'clock', 'data-tick': 'ramp-t0' }, span(run.t0 - Date.now(), true))),
+    rampBar(p, now),
+    p.early > 0 && h('p', { class: 'ramp-warn' }, RW.early(Math.round(p.early))), p.short && h('p', { class: 'ramp-warn' }, RW.short),
+    run.lost && h('p', { class: 'ramp-warn' }, RW.lost),
+    w.before
+      ? card(null, h('h2', {}, RW.begins(hour(run.t0 + f.start * 60000))), h('small', { 'data-tick': 'ramp-next' }, RW.beginsIn(span(run.t0 + f.start * 60000 - Date.now()))),
+        h('ol', {}, f.esercizi.map(x => h('li', {}, x))))
+      : card(COLORS[f.tipo], h('small', {}, RW.now), h('h2', {}, f.nome),
+        nx && h('small', { 'data-tick': 'ramp-next' }, RW.inTime(nx.nome, span(run.t0 + nx.start * 60000 - Date.now()))),
+        f.reduced && h('p', { class: 'ramp-warn' }, RW.reduced), h('ol', {}, f.esercizi.map(x => h('li', {}, x)))),
+    !w.before && nx && h('div', { class: 'item ramp-next' }, h('span', {}, h('small', {}, RW.next(hour(run.t0 + nx.start * 60000))), h('b', {}, nx.nome), h('small', {}, nx.esercizi[0]))),
+    h('div', { class: 'ramp-keys' }, h('button', { class: 'btn quiet', onclick: () => rampShift(-5) }, '−5′'), h('button', { class: 'btn quiet', onclick: () => go({ rampMove: !S.rampMove }) }, RW.move),
+      h('button', { class: 'btn quiet', onclick: () => rampShift(5) }, '+5′')), shift,
+    h('div', { class: 'ramp-free' }, h('button', { class: 'btn alt', onclick: () => go({ rampLock: true }) }, RW.lock),
+      h('button', { class: 'btn quiet', onclick: () => { if (confirm(RW.exitAsk)) { ramp().run = null; keepTools(); awake(); go({ tool: 'ramp' }); } } }, RW.exit)),
+    lock,
+  ];
+}
+const rampPage = () => ramp().run ? rampRun() : rampSetup();
+
+/** While a tool runs: the screen stays on, the numbers move, the warnings sound. Only the numbers are touched, not the page. */
+let lock = null, ticking = null;
+async function awake() {
+  const on = !!(watch().start || timer().run?.end || rampLive());
+  if (on && !ticking) ticking = setInterval(tick, 100);
+  if (!on && ticking) { clearInterval(ticking); ticking = null; }
+  try {
+    if (on && !lock && document.visibilityState === 'visible' && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+    if (!on && lock) { const l = lock; lock = null; await l.release(); }
+  } catch { lock = null; }
+}
+function tick() {
+  if (timerCheck(true) && S.tab === 'strumenti') render();
+  if (rampCheck(true) && S.tab === 'strumenti' && S.tool === 'ramp') render();
+  const run = ramp().run;
+  for (const n of document.querySelectorAll('[data-tick]')) {
+    if (n.dataset.tick === 'watch') n.textContent = watchText(watchNow());
+    else if (n.dataset.tick.startsWith('ramp')) {
+      if (!run || run.over) continue;
+      const now = rampNow(run), w = rampWhere(run.plan, now), nx = w.next, from = run.plan.phases[0].start;
+      if (n.dataset.tick === 'ramp-t0') n.textContent = span(run.t0 - Date.now(), true);
+      else if (n.dataset.tick === 'ramp-mark') n.style.left = `${Math.min(100, Math.max(0, (now - from) / -from * 100))}%`;
+      else if (nx) n.textContent = w.before ? RW.beginsIn(span(run.t0 + nx.start * 60000 - Date.now())) : RW.inTime(nx.nome, span(run.t0 + nx.start * 60000 - Date.now()));
+    }
+    else if (timer().run?.end) {
+      const left = timerLeft(timer().run), arc = document.querySelector('.ring .arc');
+      n.textContent = leftText(left);
+      arc?.setAttribute('stroke-dasharray', `${+arc.dataset.c * Math.max(0, left) / (timer().secs * 1000)} ${arc.dataset.c}`);
+    }
+  }
+  for (const n of document.querySelectorAll('[data-live]')) n.textContent = toolLine(n.dataset.live);
+}
+// back on the screen: a warning just missed still sounds (a few seconds), an older one is only said
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { audio?.resume?.(); timerCheck(true); rampCheck(true); awake(); if (S.tab === 'strumenti') render(); } });
+
+/** What a tool is doing, for its row in the list. */
+function toolLine(k) {
+  if (k === 'watch') return watch().start ? `Va · ${watchText(watchNow()).slice(0, -3)}` : watchNow() ? `Fermo a ${watchText(watchNow())}` : 'Tempi e giri';
+  if (k === 'ramp') {
+    const run = ramp().run;
+    if (!run) return RW.row;
+    const w = rampWhere(run.plan, rampNow(run));
+    return w.over ? RW.luck : `${w.before ? RW.begins(hour(run.t0 + run.plan.phases[0].start * 60000)) : run.plan.phases[w.i].nome} · ${span(run.t0 - Date.now(), true)}`;
+  }
+  const t = timer(), r = t.run;
+  if (r?.end) return `Corre · ${leftText(timerLeft(r))}`;
+  if (r?.left != null) return `In pausa · ${leftText(r.left)}`;
+  if (r?.over) return r.n < t.times ? `Volta ${r.n} di ${t.times} finita` : `Finito alle ${clockAt(r.over)}`;
+  return 'Recuperi con gli avvisi';
+}
+function strumenti() {
+  if (S.tool === 'watch') return watchPage();
+  if (S.tool === 'timer') return timerPage();
+  if (S.tool === 'ramp') return rampPage();
+  const row = (k, d, title) => h('button', { class: 'item tool-row', onclick: () => k === 'ramp' ? run(async () => { await rampData(); go({ tool: k }); }) : go({ tool: k }) }, icon(d, 30),
+    h('span', {}, h('b', {}, title), h('small', { 'data-live': k }, toolLine(k))), '›');
+  return [h('h1', {}, 'Strumenti'),
+    row('watch', CLOCK, 'Cronometro'), row('timer', TIMER, 'Conto alla rovescia'),
+    row('ramp', FLAG, RW.title),
+    h('div', { class: 'row' }), !demo && h('button', { class: 'link', onclick: signOut }, 'Esci dall\'account')];
+}
+timerCheck(false); awake();
+// a countdown still running when the app opens: straight to it; one ended more than half an hour ago goes
+if (ramp().run && Date.now() - ramp().run.t0 > 1800000) { ramp().run = null; keepTools(); }
+if (ramp().run) Object.assign(S, { tab: 'strumenti', tool: 'ramp' });
 
 // ---------------------------------------------------------------- the frame
 const ICONS = {
@@ -837,15 +1181,19 @@ const ICONS = {
   forma: ['Forma', 'M3 13h4l3-7 4 12 3-5h4'],
   gare: ['Gare', 'M6 21V4M6 5h12l-3 4 3 4H6'],
   coach: ['Coach', 'M3 5h18v12H9l-5 4v-4H3z'],
-  scheda: ['Scheda', 'M6 3h9l4 4v14H6zM9 12h7M9 16h7'],
+  strumenti: ['Strumenti', 'M12 5.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15zM12 9v4l2.6 1.8M9.5 2.5h5'],
 };
+const DOC = ['M6 3h9l4 4v14H6z', 'M9 12h7', 'M9 16h7'];
 function nav() {
-  const open = { pista: () => go({ tab: 'pista', form: null }), forma: openForma, gare: openGare, coach: () => run(async () => { await messages(); go({ tab: 'coach' }); }), scheda: openScheda };
+  const open = { pista: () => go({ tab: 'pista', form: null }), forma: openForma, gare: openGare, coach: () => run(async () => { await messages(); go({ tab: 'coach' }); }),
+    strumenti: () => go({ tab: 'strumenti', tool: null }) };
   const fresh = S.messages.filter(m => !m.seen).length;
   return h('nav', { class: 'nav', 'aria-label': 'Sezioni' }, Object.entries(ICONS).map(([k, [label, d]]) => {
     const svg = el('svg', { viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': 'true' });
     el('path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
-    return h('button', { class: S.tab === k ? 'on' : '', onclick: open[k], 'aria-current': S.tab === k ? 'page' : null }, svg, k === 'coach' && fresh > 0 && h('em', {}, String(fresh)), label);
+    // the report is a page of Forma
+    const on = S.tab === k || (k === 'forma' && S.tab === 'scheda');
+    return h('button', { class: on ? 'on' : '', onclick: open[k], 'aria-current': on ? 'page' : null }, svg, k === 'coach' && fresh > 0 && h('em', {}, String(fresh)), label);
   }));
 }
 
@@ -931,8 +1279,10 @@ function screen() {
   if (!S.ready) return [h('main', {}, S.stuck
     ? [h('p', { class: 'center' }, "Senza rete, e sul telefono non c'è ancora una copia: riprova quando c'è campo."), h('button', { class: 'btn alt', onclick: () => run(start) }, 'Riprova')]
     : h('p', { class: 'center' }, 'Un attimo…'))];
-  const body = { pista, forma, gare, coach, scheda }[S.tab]();
-  return [h('main', {}, offBar(), [body].flat(3).filter(Boolean)), nav()];
+  const body = { pista, forma, gare, coach, scheda, strumenti }[S.tab]();
+  // the running countdown takes the whole screen: no bar to touch by mistake
+  const bare = S.tab === 'strumenti' && S.tool === 'ramp' && ramp().run;
+  return [h('main', bare ? { class: 'ramp' } : {}, offBar(), [body].flat(3).filter(Boolean)), ...(bare ? [] : [nav()])];
 }
 
 render();

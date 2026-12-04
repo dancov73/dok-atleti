@@ -171,3 +171,57 @@ input.code { font: 600 21px ui-monospace, "Noto Sans Mono", monospace; letter-sp
 .big-drawing a.btn { margin-top: 8px; text-decoration: none; }
 .big-drawing .link { display: block; margin: 12px auto 0; }
 .stop > div { flex: 1; min-width: 0; }
+/* Strumenti (variant B of 04/12/2026): the list, the stopwatch, the countdown */
+.tool-row { align-items: center; padding: 13px; }
+.tool-row > svg { flex: none; color: var(--orange-soft); }
+.tool-row > span { flex: 1; min-width: 0; }
+.tool-row b { display: block; font-size: 17px; font-weight: 600; }
+.tool-row.off { opacity: .55; }
+.btns.two { grid-template-columns: 1fr 1fr; }
+.btn.stop { background: #E0675A; color: #fff; font-weight: 600; border: 2px solid #E0675A; }
+.clock { font-size: 68px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; margin: 22px 0 16px; }
+.lap span { flex: 1; font-variant-numeric: tabular-nums; }
+.lap small { color: var(--muted); }
+.ring { position: relative; width: 260px; height: 260px; margin: 18px auto 12px; }
+.ring svg { display: block; }
+.ring .track { stroke: var(--box); }
+.ring .arc { stroke: var(--orange); }
+.ring .clock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 58px; }
+.own { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.own input { width: 76px; }
+/* the pre-race warm-up (RAMP, variant A of 04/12/2026): the phases in the colours of the guide's cards */
+select.race { width: 100%; font: inherit; color: inherit; background: var(--box); border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; color-scheme: dark; }
+.ramp-times { display: flex; gap: 10px; }
+.ramp-time { flex: 1; min-width: 0; }
+.ramp-time label.q { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ramp-time small { display: block; margin: 3px 2px 0; }
+.ramp-time input { font-size: 20px; font-weight: 600; text-align: center; }
+.ramp-warn { color: var(--orange-soft); font-size: 14px; margin: 8px 2px; }
+.ramp-bar { position: relative; margin: 10px 0 6px; }
+.ramp-bar .segs { display: flex; gap: 2px; height: 14px; border-radius: 5px; overflow: hidden; }
+.ramp-bar .segs i { display: block; min-width: 2px; }
+.ramp-bar .mark { position: absolute; top: -5px; width: 3px; height: 24px; background: #fff; border-radius: 2px; transform: translateX(-1px); }
+.ramp-plan > div { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.ramp-plan i { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+.ramp-plan i.go { background: #fff; border-radius: 50%; }
+.ramp-plan b { flex: none; width: 46px; font-variant-numeric: tabular-nums; }
+.ramp-plan span { flex: 1; }
+.faint { color: var(--faint); }
+.center-line { text-align: center; margin-top: 6px; }
+main.ramp { padding-bottom: 70px; }
+.ramp-top { text-align: center; }
+.ramp-top .clock { font-size: 64px; margin: 0; line-height: 1.1; }
+.ramp-card { border-left: 6px solid #56606B; }
+.ramp-card h2 { margin: 0; font-size: 24px; }
+.ramp-card ol { margin: 6px 0 0; padding-left: 20px; line-height: 1.55; }
+.ramp-next { opacity: .85; }
+.ramp-next span { flex: 1; }
+.ramp-next b { display: block; }
+.ramp-keys { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; margin-top: 14px; }
+.ramp-move { margin-top: 8px; }
+.ramp-free { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.ramp-lock { position: fixed; inset: 0; z-index: 4; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ramp-lockbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: #0B0E12; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.ramp-end { text-align: center; padding-top: 120px; }
+.ramp-end h1 { font-size: 32px; margin-top: 18px; }
+.ramp-end .btn { margin-top: 28px; }
