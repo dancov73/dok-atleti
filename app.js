@@ -831,10 +831,31 @@ function raceDetail(r) {
   ];
 }
 
+// The best marks with the FIDAL standards beside them, as Dok publishes them (athlete_minimums, docs/ruoli.md §17; the format is the
+// Dok chat's, docs/minimi.md): Dok finds the valid marks, the category and the standard; here only the words. Under each best mark
+// «minimo Allievi indoor 26,10», then «✓ ce l'hai» or «mancano 0,30», with the mark that counts when it is not the best one.
+function bests() {
+  const m = S.minimums;
+  if (!m) return [];
+  const mark = (r, v) => markText({ event: r.event, value: v });
+  const where = b => [b.place, b.date?.length === 10 ? dayMonth(b.date) : b.date].filter(Boolean).join(' · ');
+  const line = (r, x) => {
+    const own = x.best && !(r.best && x.best.value === r.best.value) ? ` con ${mark(r, x.best.value)}${x.best.indoor ? ' indoor' : ''}` : '';
+    return h('div', { class: x.ok ? 'std ok' : 'std' }, h('span', {}, `minimo ${x.ref_year ? x.ref_year + ' ' : ''}${x.label} ${mark(r, x.value)}`),
+      h('b', {}, x.ok ? `✓ ce l'hai${own}` : x.best && x.gap != null ? `mancano ${mark(r, x.gap)}${own}` : 'nessun segno valido'));
+  };
+  return [h('h2', {}, 'I tuoi primati'), m.intro && h('p', { class: 'best-note' }, m.intro),
+    m.rows.map(r => h('div', { class: 'item best' }, h('b', {}, eventName(r.event)), h('div', {}, h('div', { class: 'pb' }, r.best ? mark(r, r.best.value) : '—'),
+      (r.standards || []).map(x => line(r, x)),
+      !(r.standards || []).length && r.best && h('small', {}, where(r.best)),
+      r.note && h('small', { class: 'why' }, r.note)))),
+    (m.notes || []).map(n => h('p', { class: 'best-note' }, n))];
+}
+
 function gare() {
   const open = S.race && (S.callups || []).find(r => r.id === S.race);
   if (open) return raceDetail(open);
-  const results = [S.races.length > 0 && h('h2', {}, 'I tuoi risultati'),
+  const results = [...bests(), S.races.length > 0 && h('h2', {}, S.minimums ? 'Le ultime gare' : 'I tuoi risultati'),
     S.races.slice(0, 12).map(r => h('div', { class: 'item' }, h('b', {}, eventName(r.event)), h('div', {}, markText(r), h('small', {}, [r.place, r.date.length === 10 ? dayMonth(r.date) : r.date, r.wind != null ? `vento ${r.wind > 0 ? '+' : ''}${String(r.wind).replace('.', ',')}` : null].filter(Boolean).join(' · ')))))];
   if (!S.callups) return [...oldGare(), ...results];
   const next = S.callups.filter(r => raceEnd(r) >= today()), past = S.callups.filter(r => raceEnd(r) < today()).reverse();
@@ -860,13 +881,15 @@ function oldGare() {
 }
 async function races() {
   const g = await fresh('races', async () => {
-    const [res, calls] = await Promise.all([api.rpc('athlete_results'), api.rpc('athlete_races').catch(e => { if (e.status === 404) return null; throw e; })]);
+    const none = e => { if (e.status === 404) return null; throw e; };
+    const [res, calls, mins] = await Promise.all([api.rpc('athlete_results'), api.rpc('athlete_races').catch(none), api.rpc('athlete_minimums').catch(none)]);
     const w = calls ? null : await api.rpc('athlete_week', { p_from: today(), p_to: add(today(), 365) });
-    return { upcoming: w ? w.events.filter(isRace).sort((a, b) => a.start.localeCompare(b.start)) : [], races: res?.races || [], callups: calls };
+    return { upcoming: w ? w.events.filter(isRace).sort((a, b) => a.start.localeCompare(b.start)) : [], races: res?.races || [], callups: calls, minimums: mins };
   });
   S.upcoming = (g.upcoming || []).filter(e => (e.end || e.start) >= today());
   S.races = g.races;
   S.callups = g.callups || null;
+  S.minimums = Array.isArray(g.minimums?.rows) && g.minimums.rows.length ? g.minimums : null;
   applyQueue();
 }
 function openGare() { run(async () => { await races(); go({ tab: 'gare', race: null, callNote: null }); window.scrollTo(0, 0); }); }

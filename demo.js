@@ -125,6 +125,23 @@ export class Demo {
         return e.reply;
       }
       case 'athlete_results': return { races: this.races };
+      // the best marks with the standards, as Dok would publish them (docs/ruoli.md §17); ?demo=1&minimi=no: a cloud without them.
+      // Invented standards, not FIDAL's: only to see the page.
+      case 'athlete_minimums': {
+        const q = new URLSearchParams(location.search).get('minimi');
+        if (q === 'no') throw Object.assign(new Error('Could not find the function public.athlete_minimums'), { status: 404 });
+        const b200 = { value: 25.8, date: '2026-09-06', place: 'Fossano', indoor: false }, b400 = { value: 61.27, date: '2026-10-11', place: 'Torino', indoor: false };
+        const lungo = { value: 5.42, date: '2026-08-30', place: 'Alba', indoor: false };
+        return { year: 2027, category: 'Allievi', intro: 'Nel 2027 sei Allieva: minimi dei Campionati italiani Allievi.',
+          rows: [
+            { event: '200m', best: b200, standards: [{ label: 'Allievi indoor', value: 26.1, ok: true, gap: 0, best: { value: 26.02, date: '2026-11-29', place: 'Ancona', indoor: true } },
+              { label: 'Allievi outdoor', ref_year: 2026, value: 25.6, ok: false, gap: 0.2, best: b200 }] },
+            { event: '400m', best: b400, standards: [{ label: 'Allievi indoor', value: 59.8, ok: false, gap: 1.47, best: b400 }] },
+            { event: 'Lungo', best: lungo, standards: [{ label: 'Allievi indoor', value: 5.5, ok: false, gap: 0.08, best: lungo }] },
+            { event: '60m', best: null, note: '8,02 cronometrato a mano: non vale.', standards: [{ label: 'Allievi indoor', value: 8.05, ok: false, gap: null, best: null }] },
+            { event: '100m', best: { value: 12.54, date: '2026-09-20', place: 'Torino', indoor: false }, standards: [] }],
+          notes: ['Conta il tuo miglior segno valido: indoor 2027, outdoor 2026 e 2027, indoor da novembre 2026, vento regolare, tempo elettrico.'] };
+      }
       // the form as Dok would publish it (docs/ruoli.md §12); ?demo=1&forma=no: not published yet
       case 'athlete_form': {
         if (new URLSearchParams(location.search).get('forma') === 'no') return null;

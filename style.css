@@ -235,3 +235,11 @@ main.ramp { padding-bottom: 70px; }
 .det .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; }
 .race-open textarea { margin-top: 10px; }
 .race-open > small:last-child { display: block; margin-top: 6px; }
+/* the best marks with the FIDAL standards (docs/ruoli.md §17) */
+.item.best > div { flex: 1; min-width: 0; }
+.item.best .pb { font-weight: 600; }
+.std { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; font-size: 14px; color: var(--muted); margin-top: 3px; }
+.std b { font-weight: 600; color: var(--orange-soft); }
+.std.ok b { color: #69F0AE; }
+.item.best small.why { color: var(--faint); margin-top: 3px; }
+.best-note { color: var(--muted); font-size: 14px; margin: 6px 2px 0; }
