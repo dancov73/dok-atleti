@@ -30,6 +30,24 @@ const isRace = e => /gara|campionat/i.test(e.type || '');
 const isAway = e => /^assenza$/i.test((e.type || '').trim());
 const isVisit = e => /visita/i.test(e.type || '');
 const eventName = x => x.replace(/^(\d+)m$/, '$1 m').replace(/^(\d+)x(\d+)$/, '$1×$2');
+// A result as Dok writes it (races/Events.kt `value`, `format`): jumps and throws in metres, combined events in points, the rest
+// is a time, «12,54» under a minute, then «2:14,52» and «1:05:30,00». The value is the number of seconds, metres or points.
+const markUnit = ev => { const t = String(ev).trim().toLowerCase(); return /^(lungo|triplo|alto|asta|peso|disco|martello|giavellotto|vortex|pallina|maniglia)/.test(t) ? 'm' : /^(biathlon|triathlon|tetrathlon|pentathlon|esathlon|eptathlon|decathlon)/.test(t) ? 'pt' : 's'; };
+function markValue(text) {
+  const t = String(text ?? '').trim().toLowerCase().replace(/,/g, '.').replace(/(pt|punti|m)$/, '').trim(), parts = t.split(':');
+  if (!t || parts.length > 3 || parts.some(x => x === '' || isNaN(+x))) return null;
+  const v = parts.reduce((a, x) => a * 60 + +x, 0);
+  return v > 0 ? v : null;
+}
+function markText(r) {
+  const v = typeof r.value === 'number' && r.value > 0 ? r.value : markValue(r.mark), unit = markUnit(r.event), comma = x => x.replace('.', ',');
+  if (v == null) return r.mark ?? '';
+  if (unit === 'pt') return `${Math.round(v)} pt`;
+  if (unit === 'm') return `${comma(v.toFixed(2))} m`;
+  const cs = Math.round(v * 100 + 1e-6), hh = Math.floor(cs / 360000), mm = Math.floor(cs / 6000) % 60, ss = comma((cs % 6000 / 100).toFixed(2));
+  if (cs < 6000) return ss;
+  return hh ? `${hh}:${String(mm).padStart(2, '0')}:${ss.padStart(5, '0')}` : `${mm}:${ss.padStart(5, '0')}`;
+}
 const covers = (e, day) => e.start <= day && (e.end && e.end !== 'in corso' ? e.end : e.end === 'in corso' ? '9999' : e.start) >= day && (!e.days?.length || e.days.includes(weekday(day) + 1));
 
 // ---------------------------------------------------------------- the page
@@ -209,7 +227,7 @@ async function drain() {
   }
   if (moved) {
     S.weeks.clear();
-    try { await week(S.monday); await messages(); await health(); } catch { /* the copy stays on screen */ }
+    try { await week(S.monday); await messages(); await health(); if (S.callups) await races(); } catch { /* the copy stays on screen */ }
     render();
   }
   return failed;
@@ -245,6 +263,11 @@ function applyQueue() {
     }
     if (name === 'athlete_absence_remove') for (const w of S.weeks.values()) w.events = w.events.filter(e => e.id !== a.p_id);
     if (name === 'athlete_message_seen') { const m = S.messages.find(x => x.id === a.p_id); if (m) Object.assign(m, { seen: true, pending: true }); }
+    if (name === 'athlete_callup_reply') {
+      // a null note keeps the note there is, an empty one clears it (docs/convocazioni.md)
+      const r = S.callups?.find(x => x.id === a.p_event);
+      if (r) r.reply = a.p_answer == null ? null : { answer: a.p_answer, note: a.p_note === null ? r.reply?.note ?? null : a.p_note || null, at: item.at, pending: true };
+    }
   }
 }
 
@@ -351,10 +374,14 @@ function dayDetail(day, sessions, ev) {
 
 function raceBox(e) {
   return h('div', { class: 'det' }, h('small', {}, [longDay(e.start), e.place].filter(Boolean).join(' · ')), h('div', { class: 'title' }, e.title), called(e),
-    h('button', { class: 'link', onclick: () => go({ tab: 'gare' }) }, 'Apri la gara ›'));
+    h('button', { class: 'link', onclick: () => run(async () => { await races(); go({ tab: 'gare', race: S.callups?.some(r => r.id === e.id) ? e.id : null }); }) }, 'Apri la gara ›'));
 }
 
 function called(e) {
+  // the call-ups of 04/12/2026: the week has only the races where the athlete has a state; before c17 the old words
+  if (e.state === 'possible') return h('div', {}, h('b', {}, 'Sei disponibile?'), h('small', {}, ' Rispondi dalla gara.'));
+  if (e.state) return h('div', {}, h('b', {}, e.state === 'final' ? 'Sei convocato' : 'Convocazione provvisoria'),
+    h('div', {}, (e.called_for || []).map(x => h('span', { class: 'chip', bg: '#FFE2B8' }, h('span', { class: 'ink' }, eventName(x)))), (e.reserve_for || []).map(x => h('span', { class: 'chip', bg: '#3D4653' }, `${eventName(x)} · riserva`))));
   if (e.called_for == null) return h('small', {}, 'Convocazione non ancora uscita');
   const main = e.called_for, res = e.reserve_for || [];
   if (!main.length && !res.length) return h('small', {}, 'Non sei tra i convocati');
@@ -749,31 +776,100 @@ function monthView() {
 
 function eventItem(e) {
   const sub = isAway(e) ? (e.days ? `Ogni ${e.days.map(x => DAY_NAMES[x - 1].toLowerCase()).join(', ')} fino al ${dayMonth(e.end)}` : e.end ? `Fino al ${dayMonth(e.end)}` : 'Assente')
-    : isRace(e) ? [e.place, e.called_for == null ? 'convocazione non ancora uscita' : e.called_for.length ? 'sei convocato' : null].filter(Boolean).join(' · ') : e.place;
+    : isRace(e) ? [e.place, e.state ? CALL[e.state][2] : e.called_for == null ? 'convocazione non ancora uscita' : e.called_for.length ? 'sei convocato' : null].filter(Boolean).join(' · ') : e.place;
   return h('div', { class: 'item' }, h('b', {}, short(e.start)), h('div', {}, isAway(e) ? `Assente: ${e.title.toLowerCase()}` : e.title, sub && h('small', {}, sub)));
 }
 
-// ---------------------------------------------------------------- Gare
+// ---------------------------------------------------------------- Gare: the call-ups (docs/convocazioni.md, decided on 04/12/2026)
+// Only the races where the coach has given the athlete a state: «Sei disponibile?» (possible), provisional, final. The athlete answers
+// «Ci sono» or «Non posso», with a note, until the day of the race; the answer goes through the queue like the marks.
+const CALL = { possible: ['Sei disponibile?', '#FFD54F', 'sei disponibile?'], provisional: ['Convocazione provvisoria', '#62BDF5', 'convocazione provvisoria'],
+  final: ['Convocazione definitiva', '#69F0AE', 'sei convocato'] };
+const callTag = st => h('span', { class: 'callup', bg: (CALL[st] || CALL.final)[1] }, (CALL[st] || CALL.final)[0]);
+const raceEnd = r => r.end || r.start;
+const raceWhen = r => r.end && r.end !== r.start ? `Da ${longDay(r.start).toLowerCase()} a ${longDay(r.end).toLowerCase()}` : longDay(r.start);
+const fidalLink = u => typeof u === 'string' && /^https:\/\/([a-z0-9-]+\.)*fidal\.it(\/|$)/i.test(u) ? u : null;
+/** Their events with the time if the coach wrote it, and the relays with the leg or «riserva». */
+function callChips(r) {
+  const relays = r.relays || [], solo = (r.events || []).filter(x => !relays.some(y => y.event === x));
+  if (!solo.length && !relays.length) return null;
+  return h('div', { class: 'chips' }, solo.map(x => h('span', { class: 'chip', bg: '#FFE2B8' }, h('span', { class: 'ink' }, eventName(x) + (r.times?.[x] ? ` · ${r.times[x]}` : '')))),
+    relays.map(x => h('span', { class: 'chip', bg: '#3D4653' }, `${eventName(x.event)} · ${x.reserve ? 'riserva' : x.leg ? `${x.leg}ª frazione` : 'staffetta'}`)));
+}
+const replyLine = r => r.reply.answer === 'yes' ? '✓ Hai risposto: ci sono' : '✕ Hai risposto: non posso';
+const callReply = (r, answer, note = null) => run(async () => { await write('athlete_callup_reply', { p_event: r.id, p_answer: answer, p_note: note }); render(); });
+
+function raceCard(r) {
+  const ask = (r.state === 'possible' || r.state === 'provisional') && !r.reply;
+  return h('div', { class: 'det race', onclick: e => { if (!e.target.closest('button, a')) { go({ race: r.id, callNote: null }); window.scrollTo(0, 0); } } },
+    callTag(r.state), h('div', { class: 'title' }, r.title), h('small', {}, [raceWhen(r), r.place].filter(Boolean).join(' · ')), callChips(r),
+    ask ? h('div', { class: 'btns two' }, h('button', { class: 'btn main', onclick: () => callReply(r, 'yes') }, 'Ci sono'), h('button', { class: 'btn quiet', onclick: () => callReply(r, 'no') }, 'Non posso'))
+      : r.reply && h('p', { class: r.reply.answer === 'no' ? 'reply no' : 'reply' }, replyLine(r)),
+    r.reply?.pending && pend());
+}
+
+/** A race opened: what is known of it, the note of the coach for the athletes, the answer and the note for the coach. */
+function raceDetail(r) {
+  const past = raceEnd(r) < today(), days = Math.round((utc(r.start) - utc(today())) / 864e5), f = S.callNote ?? r.reply?.note ?? '';
+  const links = [['url', 'Pagina della gara'], ['dispositivo', 'Dispositivo'], ['results', 'Risultati']].filter(([k]) => fidalLink(r.fidal?.[k]));
+  const when = past ? null : days === 0 ? 'oggi' : days === 1 ? 'domani' : days > 1 ? `tra ${days} giorni` : null;
+  const yes = r.reply?.answer === 'yes', no = r.reply?.answer === 'no';
+  return [
+    h('button', { class: 'link', onclick: () => go({ race: null, callNote: null }) }, '‹ Gare'),
+    h('div', { class: 'det race-open' }, callTag(r.state), h('div', { class: 'title' }, r.title),
+      h('small', {}, [raceWhen(r), r.place, r.type && !/^gara$/i.test(r.type) ? r.type : null, when].filter(Boolean).join(' · ')), callChips(r),
+      r.note && h('div', { class: 'callnote' }, h('b', {}, 'Dal coach: '), r.note),
+      links.length > 0 && h('div', { class: 'links' }, links.map(([k, t]) => h('a', { class: 'link', href: fidalLink(r.fidal[k]), target: '_blank', rel: 'noopener noreferrer' }, `${t} ›`))),
+      past ? r.reply && h('p', { class: r.reply.answer === 'no' ? 'reply no' : 'reply' }, replyLine(r)) : [
+        h('div', { class: 'btns two' }, h('button', { class: `btn ${no ? 'quiet' : 'main'}`, onclick: () => callReply(r, 'yes', S.callNote ?? r.reply?.note ?? '') }, yes ? '✓ Ci sono' : 'Ci sono'),
+          h('button', { class: `btn ${no ? 'main' : 'quiet'}`, onclick: () => callReply(r, 'no', S.callNote ?? r.reply?.note ?? '') }, no ? '✓ Non posso' : 'Non posso')),
+        h('textarea', { 'aria-label': 'Una nota per il coach', placeholder: 'Una nota per il coach (facoltativa)', maxlength: 500, rows: 2,
+          oninput: e => { S.callNote = e.target.value; }, onchange: e => { if (r.reply) callReply(r, r.reply.answer, e.target.value); } }, f),
+        r.reply?.pending && pend(),
+        h('small', {}, 'Puoi cambiare la risposta fino alla gara.')]),
+    h('p', { class: 'sm' }, 'Provvisoria: il coach può ancora cambiare. Definitiva: sei convocato. «Sei disponibile?»: il coach ti chiede se ci sei, non sei ancora convocato.'),
+  ];
+}
+
 function gare() {
+  const open = S.race && (S.callups || []).find(r => r.id === S.race);
+  if (open) return raceDetail(open);
+  const results = [S.races.length > 0 && h('h2', {}, 'I tuoi risultati'),
+    S.races.slice(0, 12).map(r => h('div', { class: 'item' }, h('b', {}, eventName(r.event)), h('div', {}, markText(r), h('small', {}, [r.place, r.date.length === 10 ? dayMonth(r.date) : r.date, r.wind != null ? `vento ${r.wind > 0 ? '+' : ''}${String(r.wind).replace('.', ',')}` : null].filter(Boolean).join(' · ')))))];
+  if (!S.callups) return [...oldGare(), ...results];
+  const next = S.callups.filter(r => raceEnd(r) >= today()), past = S.callups.filter(r => raceEnd(r) < today()).reverse();
+  return [
+    h('h1', {}, 'Gare'),
+    !next.length && h('p', { class: 'center' }, 'Nessuna convocazione per ora: quando il coach ti convoca, la gara compare qui.'),
+    next.map(raceCard),
+    past.length > 0 && h('h2', {}, 'Passate'),
+    past.map(r => h('button', { class: 'item', onclick: () => go({ race: r.id, callNote: null }) }, h('b', {}, short(r.start)),
+      h('div', {}, r.title, h('small', {}, [r.place, r.reply && (r.reply.answer === 'yes' ? 'avevi risposto: ci sono' : 'avevi risposto: non posso')].filter(Boolean).join(' · '))))),
+    ...results,
+  ];
+}
+/** A cloud before the call-ups (c17): the races of the coming year as before, from the week. */
+function oldGare() {
   const list = S.upcoming || [], next = list[0], days = next ? Math.round((utc(next.start) - utc(today())) / 864e5) : null;
   return [
     h('h1', {}, 'Gare'),
     next ? h('div', { class: 'big' }, h('div', { class: 'count' }, days === 0 ? 'Oggi' : days === 1 ? 'Domani' : `Tra ${days} giorni`), h('div', { class: 'name' }, next.title),
       h('small', {}, [longDay(next.start), next.place].filter(Boolean).join(' · ')), h('div', { class: 'row' }), called(next)) : h('p', { class: 'center' }, 'Nessuna gara in calendario.'),
     list.length > 1 && h('h2', {}, 'Prossime gare'), list.slice(1).map(eventItem),
-    S.races.length > 0 && h('h2', {}, 'I tuoi risultati'),
-    S.races.slice(0, 12).map(r => h('div', { class: 'item' }, h('b', {}, eventName(r.event)), h('div', {}, String(r.mark ?? r.value).replace('.', ','), h('small', {}, [r.place, r.date.length === 10 ? dayMonth(r.date) : r.date, r.wind != null ? `vento ${r.wind > 0 ? '+' : ''}${String(r.wind).replace('.', ',')}` : null].filter(Boolean).join(' · '))))),
   ];
 }
 async function races() {
   const g = await fresh('races', async () => {
-    const [w, res] = await Promise.all([api.rpc('athlete_week', { p_from: today(), p_to: add(today(), 365) }), api.rpc('athlete_results')]);
-    return { upcoming: w.events.filter(isRace).sort((a, b) => a.start.localeCompare(b.start)), races: res?.races || [] };
+    const [res, calls] = await Promise.all([api.rpc('athlete_results'), api.rpc('athlete_races').catch(e => { if (e.status === 404) return null; throw e; })]);
+    const w = calls ? null : await api.rpc('athlete_week', { p_from: today(), p_to: add(today(), 365) });
+    return { upcoming: w ? w.events.filter(isRace).sort((a, b) => a.start.localeCompare(b.start)) : [], races: res?.races || [], callups: calls };
   });
-  S.upcoming = g.upcoming.filter(e => (e.end || e.start) >= today());
+  S.upcoming = (g.upcoming || []).filter(e => (e.end || e.start) >= today());
   S.races = g.races;
+  S.callups = g.callups || null;
+  applyQueue();
 }
-function openGare() { run(async () => { await races(); go({ tab: 'gare' }); }); }
+function openGare() { run(async () => { await races(); go({ tab: 'gare', race: null, callNote: null }); window.scrollTo(0, 0); }); }
 
 // ---------------------------------------------------------------- Coach
 const TAGS = { NOTICE: ['Avviso', '#9085E9', '#1B1442'], SESSION: ['Sulla seduta', '#3987E5', '#fff'], PERSONAL: ['Per te', '#FF9900', '#2B1A00'] };

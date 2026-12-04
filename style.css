@@ -225,3 +225,13 @@ main.ramp { padding-bottom: 70px; }
 .ramp-end { text-align: center; padding-top: 120px; }
 .ramp-end h1 { font-size: 32px; margin-top: 18px; }
 .ramp-end .btn { margin-top: 28px; }
+/* Gare: the call-ups (docs/convocazioni.md, 04/12/2026): the state on top, the answer from the card or the race opened */
+.callup { display: inline-block; border-radius: 8px; padding: 2px 8px; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: #10141A; }
+.det.race { cursor: pointer; }
+.det .chips { margin-top: 8px; }
+.det .reply { margin: 8px 0 0; color: #69F0AE; }
+.det .reply.no { color: var(--err); }
+.callnote { background: var(--box); border-radius: 11px; padding: 9px 11px; margin-top: 10px; }
+.det .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; }
+.race-open textarea { margin-top: 10px; }
+.race-open > small:last-child { display: block; margin-top: 6px; }

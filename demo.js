@@ -47,8 +47,18 @@ export class Demo {
       session('s9', 9, 'Forza', ['for'], [stop('Circuito di forza', "4 giri · recupero 2'", 'for')], null, {}, PROFILE.circuit),
     ];
     this.events = [
-      { id: 'e1', title: 'Regionali cadetti', type: 'Gara', start: add(m, 12), end: null, place: 'Torino', days: null, mine: false, called_for: ['100m', '4x100'], reserve_for: [] },
-      { id: 'e2', title: 'Meeting regionale', type: 'Gara', start: add(m, 26), end: null, place: 'Fossano', days: null, mine: false, called_for: null, reserve_for: null },
+      // the call-ups (docs/convocazioni.md): the athlete sees only the races where they have a state
+      { id: 'e1', title: 'Regionali cadetti', type: 'Gara', start: add(m, 12), end: null, place: 'Torino', days: null, mine: false, state: 'final',
+        events: ['60m'], relays: [{ event: '4x200', leg: 2, reserve: false }], times: { '60m': '15:30' }, note: 'Ritrovo alle 13 al campo, pullman alle 13:30.',
+        fidal: { url: 'https://www.fidal.it/', dispositivo: null, results: null }, reply: { answer: 'yes', note: '', at: `${today}T08:00:00Z` } },
+      { id: 'e2', title: 'Meeting regionale', type: 'Gara', start: add(m, 26), end: null, place: 'Fossano', days: null, mine: false, state: 'possible',
+        events: [], relays: [], times: {}, note: null, fidal: null, reply: null },
+      { id: 'e4', title: 'Italiani indoor allievi', type: 'Campionato', start: add(m, 40), end: add(m, 41), place: 'Ancona', days: null, mine: false, state: 'provisional',
+        events: ['60m'], relays: [{ event: '4x200', leg: null, reserve: true }], times: {}, note: 'Provvisoria fino ai regionali. Viaggio in pullman, partenza alle 6:30.',
+        fidal: { url: 'https://www.fidal.it/', dispositivo: 'https://www.fidal.it/', results: null }, reply: null },
+      { id: 'e5', title: "Meeting d'autunno", type: 'Gara', start: add(m, -10), end: null, place: 'Torino', days: null, mine: false, state: 'final',
+        events: ['60m'], relays: [], times: {}, note: null, fidal: { url: 'https://www.fidal.it/', dispositivo: null, results: 'https://www.fidal.it/' },
+        reply: { answer: 'yes', note: '', at: `${add(m, -14)}T08:00:00Z` } },
       { id: 'e3', title: 'Visita medica', type: 'Visita medica', start: add(m, 8), end: null, place: 'Centro medico', days: null, mine: false, called_for: null, reserve_for: null },
     ];
     this.moods = [[0, 4], [1, 3], [2, 3], [3, 2]].map(([d, v]) => ({ day: add(m, d), sleep_quality: 3, sleep_band: d === 3 ? 3 : 4, fatigue: 3, soreness: 3, stress: 3, mood: v, health: d === 3 ? 1 : 0 }));
@@ -63,10 +73,20 @@ export class Demo {
       { id: 'm3', kind: 'PERSONAL', from: 'Laura', at: `${add(today, -4)}T18:00:00Z`, text: 'Bel salto sabato: tieni quella rincorsa.', workout: null, seen: true },
     ];
     this.races = [
+      { event: '400m', date: '2026-10-11', value: 61.27, mark: '1:01.27', wind: null, indoor: false, place: 'Torino' },
       { event: '100m', date: '2026-09-20', value: 12.54, mark: '12.54', wind: 0.4, indoor: false, place: 'Torino' },
       { event: '200m', date: '2026-09-06', value: 25.8, mark: '25.80', wind: -0.2, indoor: false, place: 'Fossano' },
+      { event: 'Lungo', date: '2026-08-30', value: 5.42, mark: '5.42', wind: 1.1, indoor: false, place: 'Alba' },
     ];
   }
+  /** A race as athlete_week gives it: the state, and from the provisional the events and the reserves (before c17, none of it). */
+  weekEvent(e) {
+    if (!e.state) return e;
+    const { events, relays, times, note, fidal, reply, state, ...rest } = e, called = state !== 'possible';
+    if (this.oldCalls) return { ...rest, called_for: called ? [...events, ...relays.filter(r => !r.reserve).map(r => r.event)] : null, reserve_for: called ? relays.filter(r => r.reserve).map(r => r.event) : null };
+    return { ...rest, state, called_for: called ? [...events, ...relays.filter(r => !r.reserve).map(r => r.event)] : null, reserve_for: called ? relays.filter(r => r.reserve).map(r => r.event) : null };
+  }
+  get oldCalls() { return new URLSearchParams(location.search).get('conv') === 'no'; }
   get signedIn() { return this.in; }
   get userId() { return 'demo'; }
   net() { if (navigator.onLine === false) throw offline(); }
@@ -87,8 +107,23 @@ export class Demo {
       case 'athlete_me': return this.joined ? { team: 'Squadra di prova', athlete: 'demo', first_name: 'Giulia', health_ok: new URLSearchParams(location.search).get('salute') !== 'no' } : null;
       case 'athlete_week': return {
         sessions: this.sessions.filter(s => s.date >= a.p_from && s.date <= a.p_to),
-        events: this.events.filter(e => e.start <= a.p_to && (e.end || e.start) >= a.p_from),
+        events: this.events.filter(e => e.start <= a.p_to && (e.end || e.start) >= a.p_from).map(e => this.weekEvent(e)),
       };
+      // ?demo=1&conv=no: a cloud before the call-ups (c17): no athlete_races, the races of the week as before
+      case 'athlete_races':
+        if (this.oldCalls) throw Object.assign(new Error('Could not find the function public.athlete_races'), { status: 404 });
+        return this.events.filter(e => e.state && (e.end || e.start) >= add(this.today, -30)).sort((x, y) => x.start.localeCompare(y.start))
+          .map(({ id, title, type, start, end, place, state, events, relays, times, note, fidal, reply }) => ({ id, title, type, start, end, place, state,
+            events: state === 'possible' ? [] : events, relays: state === 'possible' ? [] : relays, times: state === 'possible' ? {} : times, note, fidal, reply }));
+      case 'athlete_callup_reply': {
+        const e = this.events.find(x => x.id === a.p_event && x.state);
+        if (!e) throw Object.assign(new Error('Non sei convocato a questa gara.'), { status: 400 });
+        if ((e.end || e.start) < this.today) throw Object.assign(new Error('La gara è passata: la risposta non è stata salvata.'), { status: 400 });
+        if (a.p_answer == null) { e.reply = null; return null; }
+        const note = a.p_note == null ? e.reply?.note ?? null : a.p_note || null, same = e.reply && e.reply.answer === a.p_answer && (e.reply.note || null) === note;
+        e.reply = same ? e.reply : { answer: a.p_answer, note, at: new Date().toISOString() };
+        return e.reply;
+      }
       case 'athlete_results': return { races: this.races };
       // the form as Dok would publish it (docs/ruoli.md §12); ?demo=1&forma=no: not published yet
       case 'athlete_form': {
