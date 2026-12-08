@@ -76,7 +76,7 @@ input, textarea { width: 100%; font: inherit; color: inherit; background: var(--
 .faces button { background: var(--box); border-radius: 13px; padding: 8px; }
 .faces button.on { outline: 3px solid var(--orange); }
 .item { display: flex; gap: 12px; background: var(--box); border-radius: 12px; padding: 9px 13px; margin-top: 7px; width: 100%; text-align: left; }
-.item > b { flex: none; width: 54px; font-weight: 600; }
+.item > b { flex: none; min-width: 54px; max-width: 42%; overflow-wrap: anywhere; font-weight: 600; }
 .item small { display: block; }
 .big { background: var(--box); border-radius: 15px; padding: 16px; border: 2px solid var(--orange); }
 .big .count { color: var(--orange); font-weight: 600; }
