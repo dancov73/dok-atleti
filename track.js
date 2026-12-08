@@ -60,6 +60,64 @@ export function drawProfile(p) {
   el('line', { x1: 0, y1: base, x2: W, y2: base, stroke: '#56606B', 'stroke-width': 1 }, svg);
   return svg;
 }
+/**
+ * The results of an event over time (docs/ruoli.md §17, variant A chosen on 08/12/2026): a dot a race (hollow indoor, orange the best
+ * mark), the best up to that day as steps, a dashed line a standard with its words. Better is up: for a time the lower values are on
+ * top. Only drawn: the marks are the athlete's results, the standards those Dok publishes. [points] {t: ms, v, indoor, best},
+ * [mins] {v, text, ok}, [low] true when lower is better, [tick] the words of a value on the axis.
+ */
+export function drawTrend({ points, mins, low, tick }) {
+  const W = 326, H = 214, L = 42, R = 8, T = 16, B = 22, ink = '#1C2430';
+  const vals = [...points.map(p => p.v), ...mins.map(m => m.v)];
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.12 || Math.max(0.05, Math.abs(hi) * 0.02);
+  lo -= pad; hi += pad;
+  const t0 = Math.min(...points.map(p => p.t)), t1 = Math.max(...points.map(p => p.t)), span = Math.max(t1 - t0, 60 * 864e5);
+  const a = t1 > t0 ? t0 - span * 0.05 : t0 - 30 * 864e5, b = t1 > t0 ? t0 + span * 1.05 : t0 + 30 * 864e5;
+  const X = t => L + (t - a) / (b - a) * (W - L - R);
+  const Y = v => T + (low ? v - lo : hi - v) / (hi - lo) * (H - T - B);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'trend-chart', role: 'img', 'aria-label': 'Le tue gare nel tempo e i minimi' });
+  const nice = x => { const p = 10 ** Math.floor(Math.log10(x)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }; // no 2.5: «5,425» would read 5,43
+  const step = nice((hi - lo) / 4);
+  for (let i = Math.ceil(lo / step); i * step <= hi; i++) {
+    const v = i * step;
+    el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: '#2A313B' }, svg);
+    el('text', { x: L - 4, y: Y(v) + 3.5, fill: '#8B939D', 'font-size': 10, 'text-anchor': 'end' }, svg, tick(v));
+  }
+  const y0 = new Date(a).getUTCFullYear(), y1 = new Date(b).getUTCFullYear();
+  el('text', { x: L + 2, y: H - 6, fill: '#8B939D', 'font-size': 10 }, svg, String(new Date(t0).getUTCFullYear()));
+  for (let y = y0 + 1; y <= y1; y++) {
+    const x = X(Date.UTC(y, 0, 1));
+    if (x < L + 30 || x > W - R - 10) continue;
+    el('line', { x1: x, x2: x, y1: T, y2: H - B, stroke: '#2A313B', 'stroke-dasharray': '2 3' }, svg);
+    el('text', { x: x + 2, y: H - 6, fill: '#8B939D', 'font-size': 10 }, svg, String(y));
+  }
+  // the standards: dashed lines; their words come after the dots, so that no dot covers them
+  const tags = mins.map(m => ({ ...m, y: Y(m.v), c: m.ok ? '#69F0AE' : '#FFC36B' })).sort((p, q) => p.y - q.y);
+  for (const m of tags) el('line', { x1: L, x2: W - R, y1: m.y, y2: m.y, stroke: m.c, 'stroke-width': 1.4, 'stroke-dasharray': '5 3', class: 'std-line' }, svg);
+  // the best up to each day, as steps
+  const sorted = [...points].sort((p, q) => p.t - q.t);
+  let best = null, d = '';
+  for (const p of sorted) {
+    if (best == null) { d = `M${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`; best = p.v; }
+    else if (low ? p.v < best : p.v > best) { d += `H${X(p.t).toFixed(1)}V${Y(p.v).toFixed(1)}`; best = p.v; }
+  }
+  d += `H${(X(t1) + 6).toFixed(1)}`;
+  el('path', { d, fill: 'none', stroke: '#FF9900', 'stroke-width': 1.6, opacity: 0.55 }, svg);
+  for (const p of sorted.filter(p => !p.best).concat(sorted.filter(p => p.best))) {
+    el('circle', { cx: X(p.t), cy: Y(p.v), r: p.best ? 5.5 : 4, fill: p.best ? '#FF9900' : p.indoor ? '#10141A' : '#C4CAD1',
+      stroke: p.best ? '#FF9900' : '#C4CAD1', 'stroke-width': 1.6, class: p.best ? 'pb' : p.indoor ? 'in' : 'out' }, svg);
+  }
+  // on the left, where the first races (the slower ones) leave room; moved apart when two are too close
+  let last = -Infinity;
+  for (const m of tags) {
+    const ty = Math.max(T - 4, m.y - 3, last + 11);
+    last = ty;
+    el('text', { x: L + 4, y: ty, fill: m.c, 'font-size': 9.5, 'paint-order': 'stroke', stroke: ink, 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg, m.text);
+  }
+  return svg;
+}
+
 const DAYS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
 const TRACK = '#3B2A28', LINE = '#F2EEE8', INFIELD = '#1E6B46', INK = '#10141A';
 const NS = 'http://www.w3.org/2000/svg';

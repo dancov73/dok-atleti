@@ -3,7 +3,7 @@
 import { Api, isOffline } from './api.js';
 import { Demo } from './demo.js';
 import { Store } from './store.js';
-import { CHANNELS, HEALTH, drawProfile, drawTrack, drawRings, el, face } from './track.js';
+import { CHANNELS, HEALTH, drawProfile, drawTrack, drawRings, drawTrend, el, face } from './track.js';
 import { COLORS, WORDS, alerts as rampAlerts, models as rampModels, notes as rampNotes, plan as rampPlan, shortTitle, where as rampWhere } from './ramp.js';
 
 const LANES = ['ala', 'lat', 'aer', 'for', 'tec'], ZONES = ['sog', 'vo2'];
@@ -834,28 +834,60 @@ function raceDetail(r) {
 // The best marks with the FIDAL standards beside them, as Dok publishes them (athlete_minimums, docs/ruoli.md §17; the format is the
 // Dok chat's, docs/minimi.md): Dok finds the valid marks, the category and the standard; here only the words. Under each best mark
 // «minimo Allievi indoor 26,10», then «✓ ce l'hai» or «mancano 0,30», with the mark that counts when it is not the best one.
+// A touch opens the page of the event (variant A, 08/12/2026): the races over time, the standards as lines, every race of it.
+const bestMark = (r, v) => markText({ event: r.event, value: v });
+function stdLine(r, x) {
+  const own = x.best && !(r.best && x.best.value === r.best.value) ? ` con ${bestMark(r, x.best.value)}${x.best.indoor ? ' indoor' : ''}` : '';
+  return h('div', { class: x.ok ? 'std ok' : 'std' }, h('span', {}, `minimo ${x.ref_year ? x.ref_year + ' ' : ''}${x.label} ${bestMark(r, x.value)}`),
+    h('b', {}, x.ok ? `✓ ce l'hai${own}` : x.best && x.gap != null ? `mancano ${bestMark(r, x.gap)}${own}` : 'nessun segno valido'));
+}
+const where = b => [b.place, b.date?.length === 10 ? dayMonth(b.date) : b.date].filter(Boolean).join(' · ');
 function bests() {
   const m = S.minimums;
   if (!m) return [];
-  const mark = (r, v) => markText({ event: r.event, value: v });
-  const where = b => [b.place, b.date?.length === 10 ? dayMonth(b.date) : b.date].filter(Boolean).join(' · ');
-  const line = (r, x) => {
-    const own = x.best && !(r.best && x.best.value === r.best.value) ? ` con ${mark(r, x.best.value)}${x.best.indoor ? ' indoor' : ''}` : '';
-    return h('div', { class: x.ok ? 'std ok' : 'std' }, h('span', {}, `minimo ${x.ref_year ? x.ref_year + ' ' : ''}${x.label} ${mark(r, x.value)}`),
-      h('b', {}, x.ok ? `✓ ce l'hai${own}` : x.best && x.gap != null ? `mancano ${mark(r, x.gap)}${own}` : 'nessun segno valido'));
-  };
   return [h('h2', {}, 'I tuoi primati'), m.intro && h('p', { class: 'best-note' }, m.intro),
-    m.rows.map(r => h('div', { class: 'item best' }, h('b', {}, eventName(r.event)), h('div', {}, h('div', { class: 'pb' }, r.best ? mark(r, r.best.value) : '—'),
-      (r.standards || []).map(x => line(r, x)),
-      !(r.standards || []).length && r.best && h('small', {}, where(r.best)),
-      r.note && h('small', { class: 'why' }, r.note)))),
+    m.rows.map(r => h('button', { class: 'item best', onclick: () => { go({ best: r.event }); window.scrollTo(0, 0); } },
+      h('b', {}, eventName(r.event)), h('div', {}, h('div', { class: 'pb' }, r.best ? bestMark(r, r.best.value) : '—'),
+        (r.standards || []).map(x => stdLine(r, x)),
+        !(r.standards || []).length && r.best && h('small', {}, where(r.best)),
+        r.note && h('small', { class: 'why' }, r.note)), h('span', { class: 'chev' }, '›'))),
     (m.notes || []).map(n => h('p', { class: 'best-note' }, n))];
+}
+/** The same event written in two ways («60Hs H60», «60 Hs H 60»; «100m», «100 m») is the same: only the spaces differ. */
+const eventKey = x => String(x ?? '').toLowerCase().replace(/\s+/g, '');
+function bestPage(r) {
+  const value = x => typeof x.value === 'number' && x.value > 0 ? x.value : markValue(x.mark);
+  const mine = S.races.filter(x => eventKey(x.event) === eventKey(r.event) && value(x) != null).sort((p, q) => String(q.date).localeCompare(String(p.date)));
+  const dated = mine.filter(x => x.date?.length === 10);
+  const points = dated.map(x => ({ t: utc(x.date).getTime(), v: value(x), indoor: !!x.indoor, best: !!r.best && value(x) === r.best.value && x.date === r.best.date }));
+  const mins = (r.standards || []).map(x => ({ v: x.value, ok: !!x.ok, text: `${x.ref_year ? x.ref_year + ' ' : ''}${x.label} ${bestMark(r, x.value)}` }));
+  const day = iso => iso?.length === 10 ? fmt(iso, { day: 'numeric', month: 'short', year: 'numeric' }) : iso || '';
+  return [
+    h('button', { class: 'link', onclick: () => go({ best: null }) }, '‹ Gare'),
+    h('h1', {}, eventName(r.event)),
+    h('div', { class: 'pbig' }, r.best ? bestMark(r, r.best.value) : '—',
+      r.best && h('small', {}, `il tuo primato · ${[r.best.place, r.best.date?.length === 10 ? fmt(r.best.date, { day: 'numeric', month: 'long', year: 'numeric' }) : r.best.date].filter(Boolean).join(', ')}`)),
+    points.length > 0 && h('div', { class: 'trend' }, h('div', { class: 'up' }, 'meglio ↑'),
+      drawTrend({ points, mins, low: markUnit(r.event) === 's', tick: v => bestMark(r, v).replace(/ (m|pt)$/, '') }),
+      h('div', { class: 'leg' }, h('span', {}, h('i', { class: 'dot' }), "all'aperto"), h('span', {}, h('i', { class: 'dot hol' }), 'indoor'),
+        h('span', {}, h('i', { class: 'st' }), 'il migliore fino a quel giorno'), mins.length > 0 && h('span', {}, h('i', { class: 'da' }), 'minimi'))),
+    !mine.length && h('p', { class: 'best-note' }, 'Non ci sono ancora gare in questa specialità tra i tuoi risultati.'),
+    mine.length > dated.length && h('p', { class: 'best-note' }, mine.length - dated.length === 1 ? 'Una gara senza il giorno non è nel grafico.' : `${mine.length - dated.length} gare senza il giorno non sono nel grafico.`),
+    (r.standards || []).map(x => stdLine(r, x)),
+    r.note && h('p', { class: 'best-note' }, r.note),
+    mine.length > 0 && h('h2', {}, 'Tutte le tue gare'),
+    mine.length > 0 && h('div', { class: 'list' }, mine.map(x => h('div', { class: 'li' }, h('span', {}, day(x.date)),
+      h('span', { class: 'pl' }, [x.place, x.indoor ? 'indoor' : null, x.wind != null ? `vento ${x.wind > 0 ? '+' : ''}${String(x.wind).replace('.', ',')}` : null].filter(Boolean).join(' · ')),
+      h('b', {}, bestMark(r, value(x)))))),
+  ];
 }
 
 function gare() {
   const open = S.race && (S.callups || []).find(r => r.id === S.race);
   if (open) return raceDetail(open);
-  const results = [...bests(), S.races.length > 0 && h('h2', {}, S.minimums ? 'Le ultime gare' : 'I tuoi risultati'),
+  const best = S.best && S.minimums?.rows.find(r => r.event === S.best);
+  if (best) return bestPage(best);
+  const results = S.minimums ? bests() : [S.races.length > 0 && h('h2', {}, 'I tuoi risultati'),
     S.races.slice(0, 12).map(r => h('div', { class: 'item' }, h('b', {}, eventName(r.event)), h('div', {}, markText(r), h('small', {}, [r.place, r.date.length === 10 ? dayMonth(r.date) : r.date, r.wind != null ? `vento ${r.wind > 0 ? '+' : ''}${String(r.wind).replace('.', ',')}` : null].filter(Boolean).join(' · ')))))];
   if (!S.callups) return [...oldGare(), ...results];
   const next = S.callups.filter(r => raceEnd(r) >= today()), past = S.callups.filter(r => raceEnd(r) < today()).reverse();
@@ -892,7 +924,7 @@ async function races() {
   S.minimums = Array.isArray(g.minimums?.rows) && g.minimums.rows.length ? g.minimums : null;
   applyQueue();
 }
-function openGare() { run(async () => { await races(); go({ tab: 'gare', race: null, callNote: null }); window.scrollTo(0, 0); }); }
+function openGare() { run(async () => { await races(); go({ tab: 'gare', race: null, callNote: null, best: null }); window.scrollTo(0, 0); }); }
 
 // ---------------------------------------------------------------- Coach
 const TAGS = { NOTICE: ['Avviso', '#9085E9', '#1B1442'], SESSION: ['Sulla seduta', '#3987E5', '#fff'], PERSONAL: ['Per te', '#FF9900', '#2B1A00'] };

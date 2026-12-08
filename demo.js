@@ -73,9 +73,15 @@ export class Demo {
       { id: 'm3', kind: 'PERSONAL', from: 'Laura', at: `${add(today, -4)}T18:00:00Z`, text: 'Bel salto sabato: tieni quella rincorsa.', workout: null, seen: true },
     ];
     this.races = [
+      { event: '200m', date: '2026-11-29', value: 26.02, mark: '26.02', wind: null, indoor: true, place: 'Ancona' },
       { event: '400m', date: '2026-10-11', value: 61.27, mark: '1:01.27', wind: null, indoor: false, place: 'Torino' },
       { event: '100m', date: '2026-09-20', value: 12.54, mark: '12.54', wind: 0.4, indoor: false, place: 'Torino' },
       { event: '200m', date: '2026-09-06', value: 25.8, mark: '25.80', wind: -0.2, indoor: false, place: 'Fossano' },
+      { event: '200 m', date: '2026-05-24', value: 25.95, mark: '25.95', wind: 0.8, indoor: false, place: 'Novara' },
+      { event: '200m', date: '2026-02-08', value: 26.4, mark: '26.40', wind: null, indoor: true, place: 'Ancona' },
+      { event: '200m', date: '2025-09-14', value: 26.55, mark: '26.55', wind: 1.2, indoor: false, place: 'Asti' },
+      { event: '200m', date: '2025-05-11', value: 27.1, mark: '27.10', wind: -0.6, indoor: false, place: 'Alba' },
+      { event: '200m', date: '2024', value: 27.62, mark: '27.62', wind: null, indoor: false, place: 'Torino' },
       { event: 'Lungo', date: '2026-08-30', value: 5.42, mark: '5.42', wind: 1.1, indoor: false, place: 'Alba' },
     ];
   }

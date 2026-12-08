@@ -243,3 +243,16 @@ main.ramp { padding-bottom: 70px; }
 .std.ok b { color: #69F0AE; }
 .item.best small.why { color: var(--faint); margin-top: 3px; }
 .best-note { color: var(--muted); font-size: 14px; margin: 6px 2px 0; }
+.item.best { align-items: flex-start; } .item.best .chev { color: var(--faint); font-size: 22px; line-height: 1; align-self: center; }
+/* the page of an event: the races over time and the standards (docs/ruoli.md §17, variant A) */
+.pbig { font-size: 28px; font-weight: 700; margin: 2px 0 8px; } .pbig small { display: block; font-size: 14px; font-weight: 400; }
+.trend { position: relative; background: var(--box); border-radius: 12px; padding: 8px 4px 8px 6px; margin-bottom: 8px; }
+.trend .up { position: absolute; left: 8px; top: 3px; font-size: 10px; color: var(--faint); }
+.trend-chart { display: block; width: 100%; height: auto; }
+.trend .leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); padding: 4px 8px 0; }
+.trend .leg i { display: inline-block; vertical-align: middle; margin-right: 4px; }
+.trend .dot { width: 8px; height: 8px; border-radius: 4px; background: var(--muted); } .trend .dot.hol { background: none; border: 1.5px solid var(--muted); }
+.trend .st { width: 14px; height: 2px; background: var(--orange); opacity: .6; } .trend .da { width: 14px; border-top: 2px dashed var(--orange-soft); }
+.list { background: var(--box); border-radius: 12px; padding: 4px 13px; margin-top: 7px; }
+.list .li { display: flex; gap: 8px; font-size: 14px; padding: 7px 0; border-top: 1px solid var(--line); } .list .li:first-child { border-top: 0; }
+.list .li span { color: var(--muted); } .list .li .pl { flex: 1; min-width: 0; } .list .li b { font-weight: 600; }
